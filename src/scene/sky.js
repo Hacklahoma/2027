@@ -292,7 +292,9 @@ export function addSky(api, { style = 'blend', distance = 26, width = 30, lift =
       if (t < startAt) return;
       if (t0 === null) { t0 = startAt; lastDraw = -1; }
       const p = Math.min(1, (t - t0) / DURATION);   // each layer eases itself; the clock runs straight
-      if (t - lastDraw > 1 / 30 || p >= 1) { redraw(p); lastDraw = t; }
+      // 20 redraws a second: every layer eases in over 2–9s, so more looks no different and each one is a
+      // re-upload of two 4096×1200 canvases
+      if (t - lastDraw > 1 / 20 || p >= 1) { redraw(p); lastDraw = t; }
       if (p >= 1) drawing = false;
     }
   });

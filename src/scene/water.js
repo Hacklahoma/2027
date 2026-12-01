@@ -18,6 +18,7 @@ import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js'
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { LIGHT, noise1 } from './boat.js';
 import { buildGeometry, makePaperMaterial, makePaperUniforms } from './paper3d.js';
+import { noteGpu } from './gpu.js';
 
 const MAX_BOATS = 24;
 
@@ -222,6 +223,7 @@ export function mountWater(el, ui, opts = {}) {
   //   grain: film grain on/off · antialias: MSAA on the screen buffer
   const Q = { dpr: 1.5, reflect: 1024, bloomScale: 1, grain: 1, antialias: true, ...(opts.quality || {}) };
   const renderer = new THREE.WebGLRenderer({ antialias: Q.antialias });
+  noteGpu(renderer.getContext());   // remembered for the closing scene (src/scene/gpu.js)
   renderer.setPixelRatio(Math.min(devicePixelRatio, Q.dpr));
   el.appendChild(renderer.domElement);
 
@@ -311,10 +313,9 @@ export function mountWater(el, ui, opts = {}) {
   composer.addPass(new RenderPass(scene, camera));
   const kuwa = new ShaderPass(KuwaharaShader); composer.addPass(kuwa);
   const bloom = new UnrealBloomPass(new THREE.Vector2(512, 512), 0.7, 0.6, 0.6); composer.addPass(bloom);
-  if (Q.bloomScale !== 1) {
-    const setBloomSize = bloom.setSize.bind(bloom);
-    bloom.setSize = (w, h) => setBloomSize(Math.max(1, Math.round(w * Q.bloomScale)), Math.max(1, Math.round(h * Q.bloomScale)));
-  }
+  // read at every resize, so setQuality can change it while running
+  const setBloomSize = bloom.setSize.bind(bloom);
+  bloom.setSize = (w, h) => setBloomSize(Math.max(1, Math.round(w * Q.bloomScale)), Math.max(1, Math.round(h * Q.bloomScale)));
   const grade = new ShaderPass(GradeShader); composer.addPass(grade);
   grade.uniforms.uGrain.value = Q.grain;
   composer.addPass(new OutputPass());
@@ -367,6 +368,13 @@ export function mountWater(el, ui, opts = {}) {
     grade.uniforms.uAspect.value = r.width / r.height;
   }
   const ro = new ResizeObserver(resize); ro.observe(el); resize();
+  // lower the sharpness or the glow size while running (heroScene steps down on a slow laptop)
+  api.setQuality = (q) => {
+    Object.assign(Q, q);
+    renderer.setPixelRatio(Math.min(devicePixelRatio, Q.dpr));
+    composer.setPixelRatio(renderer.getPixelRatio());
+    resize();
+  };
 
   let visible = true;
   // draw only while a real part of the scene is on screen: scrolling down a phone, the last fifth of the

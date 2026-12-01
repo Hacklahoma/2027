@@ -65,6 +65,11 @@ a { color: inherit; }
 .hero { position: relative; height: 100svh; min-height: 620px; overflow: hidden; background: var(--night); }
 .scene { position: absolute; inset: 0; }
 .scene canvas { display: block; width: 100% !important; height: 100% !important; }
+.scene canvas { transition: opacity 1.2s ease; }
+.scene.fading canvas { opacity: 0; }
+/* the still version of the scene (Hero.jsx): devices without a usable graphics chip, or too slow for it */
+.hero-still, .hero-still img { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.hero-still img { object-fit: cover; object-position: 50% 55%; }
 /* keeps the type readable over a moving sky, and melts the hero into the page below */
 .veil {
   position: absolute; inset: 0; pointer-events: none;
@@ -182,6 +187,18 @@ a { color: inherit; }
   .rise { filter: none; transition: opacity 1.4s ease, transform 1.6s cubic-bezier(0.2, 0.7, 0.2, 1); }
   .hero h1.rise { letter-spacing: -0.012em; transition-property: opacity, transform; transition-duration: 1.6s, 2s; }
 }
+/* no usable graphics chip, or too slow for the hero (Hero.jsx adds .no-gpu to <html>): the browser
+   draws everything on the CPU there, so the same blur-free versions the phones use */
+.no-gpu .nav.solid { background: rgba(5, 14, 24, 0.95); backdrop-filter: none; }
+.no-gpu .hero h1 .halo { display: none; }
+.no-gpu .hero h1 .moon::before {
+  content: ''; position: absolute; left: -18%; right: -18%; top: -55%; bottom: -55%; pointer-events: none;
+  background:
+    radial-gradient(50% 50% at 50% 52%, rgba(226, 226, 218, 0.34), rgba(226, 226, 218, 0) 70%),
+    radial-gradient(42% 38% at 50% 52%, rgba(240, 238, 228, 0.22), rgba(240, 238, 228, 0) 72%);
+}
+.no-gpu .rise { filter: none; transition: opacity 1.4s ease, transform 1.6s cubic-bezier(0.2, 0.7, 0.2, 1); }
+.no-gpu .hero h1.rise { letter-spacing: -0.012em; transition-property: opacity, transform; transition-duration: 1.6s, 2s; }
 @media (prefers-reduced-motion: reduce) {
   .rise, .night, .hero h1.rise { transition: none !important; }
   .corner.r i { animation: none; }
@@ -255,6 +272,28 @@ a { color: inherit; }
 .qa-coc { padding-top: 22px; font-size: 13.5px; color: rgba(246, 236, 217, 0.6); }
 .qa-coc a { color: var(--ink); text-underline-offset: 3px; text-decoration-color: rgba(232, 184, 106, 0.6); }
 
+/* ── closing: the city under the sea (Closing.jsx, src/scene/city.js) ── */
+.closing { position: relative; padding-top: clamp(70px, 9vw, 130px); }
+.closing-copy { position: relative; z-index: 2; text-align: center; }
+.page .closing h2 { font-size: clamp(40px, 5.2vw, 80px); line-height: 1.04; text-wrap: balance; }
+.closing-sub { margin: 22px auto 0; max-width: 30em; font-size: clamp(15px, 1.2vw, 17px); color: rgba(246, 236, 217, 0.78); }
+.closing .cta { margin-top: 32px; }
+/* the city starts under the call to action: its top is deep water fading up into the page */
+.city {
+  position: relative; height: clamp(440px, 56vw, 920px); margin-top: calc(-1 * clamp(40px, 6vw, 110px));
+  overflow: hidden; background: var(--bg);
+}
+.city-still { position: absolute; display: block; max-width: none; }
+.city-scene { position: absolute; inset: 0; opacity: 0; transition: opacity 1.8s ease; }
+.city.live .city-scene { opacity: 1; }
+.city-scene canvas { display: block; width: 100% !important; height: 100% !important; }
+.city-fade {
+  position: absolute; inset: 0; pointer-events: none;
+  background:
+    linear-gradient(to bottom, var(--bg) 0, rgba(7, 18, 28, 0.86) 10%, rgba(7, 18, 28, 0.35) 22%, rgba(7, 18, 28, 0) 34%),
+    linear-gradient(to top, var(--bg) 0, rgba(7, 18, 28, 0.6) 6%, rgba(7, 18, 28, 0) 18%);
+}
+
 /* ── footer ── */
 .footer { padding-top: 20px; padding-bottom: calc(30px + env(safe-area-inset-bottom, 0px)); }
 .foot-main { display: flex; justify-content: space-between; align-items: flex-end; gap: 32px; }
@@ -289,6 +328,9 @@ a { color: inherit; }
   .page .eyebrow { margin-bottom: 18px; }
   .faq-note { margin-top: 22px; }
   .qa button { padding: 17px 0; }
+  .page .closing h2 { font-size: clamp(34px, 9.6vw, 48px); }
+  .closing-copy { padding-left: max(20px, var(--gutter)); padding-right: max(20px, var(--gutter-r)); }
+  .city { height: clamp(420px, 122vw, 640px); margin-top: -36px; }
   .footer { padding-top: 8px; }
   .foot-fine { flex-direction: column; gap: 8px; letter-spacing: 0.1em; }
   .foot-fine span { margin-right: 0; }

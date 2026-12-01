@@ -3,6 +3,7 @@ import Nav from './components/Nav.jsx';
 import Hero from './components/Hero.jsx';
 import Spirit from './components/Spirit.jsx';
 import Faq from './components/Faq.jsx';
+import Closing from './components/Closing.jsx';
 import Footer from './components/Footer.jsx';
 import { observeReveals } from './motion/scroll.js';
 
@@ -23,6 +24,7 @@ export default function App() {
         <div className="page" ref={pageRef}>
           <Spirit />
           <Faq />
+          <Closing />
           <Footer />
         </div>
       </main>
