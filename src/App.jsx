@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import Nav from './components/Nav.jsx';
 import Hero from './components/Hero.jsx';
 import Spirit from './components/Spirit.jsx';
+import Journey from './components/Journey.jsx';
 import Faq from './components/Faq.jsx';
 import Closing from './components/Closing.jsx';
 import Footer from './components/Footer.jsx';
@@ -23,6 +24,8 @@ export default function App() {
         <Hero onReady={onReady} />
         <div className="page" ref={pageRef}>
           <Spirit />
+          {/* "The experience / Find your current" goes here: Tyler is building it (id="experience") */}
+          <Journey />
           <Faq />
           <Closing />
           <Footer />

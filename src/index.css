@@ -245,6 +245,53 @@ a { color: inherit; }
 .motion .strip::before { transform: scaleX(0); transition: transform 1.6s cubic-bezier(0.45, 0, 0.2, 1); }
 .motion .strip.in::before { transform: none; }
 
+/* ── your journey (Journey.jsx): four steps along a line, lit by a passing spark ── */
+.journey { padding-top: clamp(90px, 10vw, 140px); }
+.journey::after { content: ''; display: block; height: 1px; margin-top: clamp(80px, 9vw, 120px); background: var(--line); }
+.page .journey h2 { font-size: clamp(38px, 4.4vw, 64px); }
+.journey-steps { position: relative; margin-top: clamp(48px, 6vw, 80px); --dur: 2.8s; --gap: 40px; }
+.track { position: absolute; left: 0; right: 0; top: 5px; height: 1px; background: rgba(246, 236, 217, 0.16); }
+.track .lit {
+  position: absolute; inset: 0; transform-origin: left;
+  background: linear-gradient(90deg, rgba(232, 184, 106, 0.9), rgba(232, 184, 106, 0.45));
+}
+/* the spark rides the right edge of a strip the width of the line, slid along by a transform (cheap to animate) */
+.track .run { position: absolute; inset: 0; transform: translateX(-100%); pointer-events: none; }
+.track .spark {
+  position: absolute; right: 0; top: 50%; width: 7px; height: 7px; margin: -3.5px -3.5px 0 0; border-radius: 50%;
+  background: #ffe6b5; opacity: 0;
+  box-shadow: 0 0 8px 2px rgba(255, 186, 96, 0.75), 0 0 26px 8px rgba(255, 160, 60, 0.25);
+}
+.steps { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--gap); }
+.step-head { display: flex; align-items: center; gap: 6px; height: 11px; }
+.step .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--amber); flex: none; }
+.step .num { position: relative; padding: 0 8px 0 6px; background: var(--bg); font: 11px/1 var(--mono); letter-spacing: 0.16em; color: var(--amber); }   /* a gap in the line around the number */
+.step h3 { margin: 26px 0 12px; font: 400 clamp(22px, 1.9vw, 28px)/1.15 var(--display); color: var(--ink); }
+.step p { margin: 0; max-width: 17em; font-size: 14.5px; line-height: 1.65; color: rgba(246, 236, 217, 0.72); }
+
+/* with motion: the line starts dark; on reaching it, the spark runs its length and each dot lights as it passes */
+.motion .journey-steps .lit { transform: scaleX(0); }
+.motion .journey-steps .step .dot { background: rgba(246, 236, 217, 0.28); transition: background 0.5s ease; }
+.motion .journey-steps .step .num, .motion .journey-steps .step h3, .motion .journey-steps .step p {
+  opacity: 0; transform: translateY(8px); transition: opacity 0.9s ease, transform 1.1s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.motion .journey-steps.in .lit { transform: none; transition: transform var(--dur) linear 0.2s; }
+.motion .journey-steps.in .run { animation: spark-run var(--dur) linear 0.2s forwards; }
+.motion .journey-steps.in .spark { animation: spark-fade var(--dur) linear 0.2s forwards; }
+.motion .journey-steps.in .step { --at: calc(0.2s + var(--dur) * var(--k) / 4 * 1.03); }
+.motion .journey-steps.in .step .dot { background: var(--amber); transition-delay: var(--at); animation: ignite 1.3s ease-out var(--at) both; }
+.motion .journey-steps.in .step .num, .motion .journey-steps.in .step h3, .motion .journey-steps.in .step p { opacity: 1; transform: none; }
+.motion .journey-steps.in .step .num { transition-delay: var(--at); }
+.motion .journey-steps.in .step h3 { transition-delay: calc(var(--at) + 0.1s); }
+.motion .journey-steps.in .step p { transition-delay: calc(var(--at) + 0.22s); }
+@keyframes spark-run { from { transform: translateX(-100%); } to { transform: translateX(0); } }
+@keyframes spark-run-down { from { transform: translateY(-100%); } to { transform: translateY(0); } }
+@keyframes spark-fade { 0% { opacity: 0; } 4% { opacity: 1; } 88% { opacity: 1; } 100% { opacity: 0; } }
+@keyframes ignite {
+  0% { box-shadow: 0 0 0 0 rgba(255, 190, 100, 0.75); }
+  100% { box-shadow: 0 0 0 11px rgba(255, 190, 100, 0); }
+}
+
 /* ── a few things to know ── */
 .faq { padding-top: 110px; padding-bottom: 150px; display: grid; grid-template-columns: 1.1fr 1fr; gap: 72px; align-items: start; }
 /* the left side fills its column, as in the Figma: a big heading and a larger note */
@@ -328,6 +375,19 @@ a { color: inherit; }
   .page .eyebrow { margin-bottom: 18px; }
   .faq-note { margin-top: 22px; }
   .qa button { padding: 17px 0; }
+  /* the journey runs down the left side: equal rows, so the dots sit evenly along the line */
+  .page .journey h2 { font-size: clamp(34px, 10vw, 48px); }
+  .journey .lines .ln > span { text-wrap: balance; }   /* "From “what if” to / “we made this.”" */
+  .journey-steps { --gap: 34px; }
+  .steps { grid-template-columns: 1fr; grid-auto-rows: 1fr; padding-left: 30px; }
+  .track { left: 3px; right: auto; top: 5px; bottom: 0; width: 1px; height: auto; }
+  .track .lit { transform-origin: top; background: linear-gradient(180deg, rgba(232, 184, 106, 0.9), rgba(232, 184, 106, 0.3)); }
+  .track .run { transform: translateY(-100%); }
+  .track .spark { right: auto; left: 50%; top: auto; bottom: 0; margin: 0 0 -3.5px -3.5px; }
+  .step-head { margin-left: -30px; gap: 17px; }
+  .step h3 { margin: 14px 0 8px; font-size: 24px; }
+  .motion .journey-steps .lit { transform: scaleY(0); }
+  .motion .journey-steps.in .run { animation-name: spark-run-down; }
   .page .closing h2 { font-size: clamp(34px, 9.6vw, 48px); }
   .closing-copy { padding-left: max(20px, var(--gutter)); padding-right: max(20px, var(--gutter-r)); }
   .city { height: clamp(420px, 122vw, 640px); margin-top: -36px; }

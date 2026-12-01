@@ -1,8 +1,10 @@
 import { useEffect, useState } from 'react';
 import { ArrowUpRight } from './ArrowUpRight.jsx';
+import { useSection } from './useSection.js';
 
 export default function Nav() {
   const [solid, setSolid] = useState(false);
+  const experience = useSection('experience');   // Tyler's section; the link appears once it's on the page
 
   // a backing appears once you've scrolled most of the way past the hero
   useEffect(() => {
@@ -18,6 +20,7 @@ export default function Nav() {
       <div className="nav-right">
         <ul className="rise" style={{ '--d': '1.1s' }}>
           <li><a href="#about">About</a></li>
+          {experience && <li><a href="#experience">The Experience</a></li>}
           <li><a href="#faq">FAQ</a></li>
         </ul>
         <a className="btn-sm rise" style={{ '--d': '1.2s' }} href="https://hacksy.app/events/hack-ou/hacklahoma-2027/apply">Register <ArrowUpRight size={11} /></a>

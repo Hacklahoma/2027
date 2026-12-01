@@ -1,4 +1,7 @@
+import { useSection } from './useSection.js';
+
 export default function Footer() {
+  const experience = useSection('experience');   // Tyler's section; the link appears once it's on the page
   return (
     <footer className="footer wrap">
       <div className="foot-main">
@@ -9,6 +12,7 @@ export default function Footer() {
         <div className="foot-right">
           <ul>
             <li><a href="#about">About</a></li>
+            {experience && <li><a href="#experience">Experience</a></li>}
             <li><a href="#faq">FAQ</a></li>
           </ul>
           <p className="foot-line">Where worlds meet.</p>
