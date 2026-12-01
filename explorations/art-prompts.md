@@ -7,6 +7,58 @@ Reminder: the figure art still needs the Hacklahoma/OU AI-art sign-off before la
 
 ---
 
+## 0. Hero figure, gender-neutral repaint (requested by the Hacklahoma lead, 2026-12-01)
+
+**Status:** tried and reverted on 2026-12-01 (the site keeps the original figure, smaller). Kept for reference.
+
+The hands are **empty**: our live 3D paper boat goes in them, so it matches the fleet exactly and
+glows and flickers with the other boats.
+
+**Recommended: edit the current figure.** A text-only prompt (first try, 2026-12-01) came back facing
+the viewer and with painted water. Editing our own painting keeps the side view, the crop and the
+plain background. Attach `src/assets/person.png` (open it from Finder, it's the cut-out on navy) and paste:
+
+> Edit this painting. Keep the exact same pose, side view facing right, camera angle, framing, crop
+> and image size, the same plain dark navy background with nothing added, the same painterly,
+> anime-inspired brushwork, the same warm light from below and the same cool blue rim light from
+> behind. Make two changes only.
+> 1. Remove the paper boat completely. The hands stay in the same place, palms up and cupped
+> together, open and empty, with the fingers low so the open palms are clearly visible. Keep a warm
+> amber glow just above the empty palms, still lighting the palms, the chin and the face from below,
+> as if from a small candle that isn't shown.
+> 2. Make the person gender-neutral and androgynous, neither clearly male nor female: softer, gentler
+> facial features and jawline, a smooth neck, slightly softer shoulders, and dark shaggy hair grown
+> out to about chin length that falls around the face and covers the ear. No makeup, no jewellery.
+> Same age and the same quiet, hopeful expression, eyes lowered to the hands.
+> Do not add water, reflections, a horizon or any scenery.
+
+**Follow-up edits (if needed):**
+- If an object is left in the hands: "Keep everything the same, but the cupped palms must be
+  completely empty, with the warm glow still lighting them from just above."
+- If it adds scenery: "Same image, but make the background one flat, even dark navy colour, with no
+  water or reflections."
+- If it still reads male or female: "Keep everything the same, but make the face and hair more androgynous."
+
+**Fallback, text only** (if the edit keeps the boat or won't change the face). Pose words come first
+because ChatGPT leans toward front-facing portraits:
+
+> Strict side profile, seen from the person's left side, the whole body and face turned 90 degrees to
+> the right, so we see only one eye and the side of the face; not facing the viewer. A painterly,
+> anime-inspired illustration with soft brushwork and subtle detail of a young, gender-neutral,
+> androgynous person, cropped at the hips, sitting with the head bowed, looking down at their own
+> hands. Soft, gentle features, a smooth neck, dark shaggy chin-length hair covering the ear, a loose
+> oversized dark T-shirt, no makeup or jewellery. Both hands are held out in front at chest height,
+> palms up and cupped together, open and completely empty, fingers low. A warm amber glow just above
+> the empty palms lights the palms, chin and face from below; a cool blue rim light from behind and
+> above catches the hair and shoulders. The background is one plain, flat, even dark navy colour,
+> like a studio backdrop: no water, no reflections, no horizon, no scenery. The bottom of the image
+> is a straight cut across the hips. 9:10, the figure filling most of the frame. No text, no border.
+
+When it comes back, send it over. I'll cut it out, put it in the same spot (at the smaller size),
+and set one of our 3D boats resting on the palms.
+
+---
+
 ## 1. Card 02, "Find your crew" (portrait, goes in the arch)
 
 > A painterly, anime-inspired illustration with soft brushwork and subtle detail. A young person with

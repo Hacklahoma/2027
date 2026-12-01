@@ -54,7 +54,7 @@ export function createHeroScene(el, { reduce = false, personUrl, intro = false }
   ui.setMode('smooth');
   ui.setPaint(false);   // the sky's hairlines need a crisp image; the painting carries the painterly feel
 
-  const person = addPaintedPerson(api, { url: personUrl, x: FIG.x, z: FIG.z, height: 1.05 });
+  const person = addPaintedPerson(api, { url: personUrl, x: FIG.x, z: FIG.z, height: 0.86 });
   // the sky moves on its own (independent of everything in front of it); lines clear around the headline
   const sky = addSky(api, {
     // instant on phones: drawing the sky on re-uploads two 3000×1200 canvases ~30 times a second for 13s
