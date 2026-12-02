@@ -353,46 +353,20 @@ a { color: inherit; }
 }
 
 
-/* ── sponsors: their logos floating in the city (Closing.jsx; placed every frame from the scene's camera) ── */
+/* ── sponsors: their logos in the air over the city (Closing.jsx; pinned to their spot every frame) ── */
+/* As plain as possible, as the sponsors asked: the logo itself in white (the usual version on a dark
+   background), no glow, no motion of its own. */
 .sky-logos { position: absolute; inset: 0; margin: 0; padding: 0; list-style: none; pointer-events: none; overflow: hidden; }
-.sky-logo {
-  --metal: #e8eef2; --hi: #fdfdfb; --g: 0;
-  position: absolute; left: 0; top: 0; opacity: 0; will-change: transform, opacity;
-}
-.sky-logo.gold { --metal: #f0c46a; --hi: #fff3d6; }
-.sky-logo.bronze { --metal: #e0a46c; --hi: #f8e2cc; }
+.sky-logo { position: absolute; left: 0; top: 0; opacity: 0; will-change: transform, opacity; }
 .sky-logo > a, .sky-logo > span { position: absolute; inset: 0; display: block; pointer-events: auto; }
-.sky-logo > a { cursor: pointer; }
-.sky-logo > a:focus-visible { outline: 1px solid var(--metal); outline-offset: 8px; border-radius: 2px; }
-/* the logo in its tier's metal, lit from above like the hero's wordmark */
-.sky-logo .face, .sky-logo .glow i {
-  position: absolute; inset: 0;
-  -webkit-mask: var(--src) center / contain no-repeat; mask: var(--src) center / contain no-repeat;
-}
-.sky-logo .face { background: linear-gradient(180deg, var(--hi) 12%, var(--metal) 96%); }
-/* its glow: a softened copy behind it, breathing (warming up as it arrives: --g) */
-.sky-logo .glow { position: absolute; inset: -30%; filter: blur(10px); opacity: calc(var(--g) * 0.85); transition: opacity 0.5s ease; }
-.sky-logo .glow.wide { filter: blur(30px); opacity: calc(var(--g) * 0.6); }
-.sky-logo .glow i { inset: 18.75%; background: var(--hi); animation: moon-breathe 7s ease-in-out infinite; }
-.sky-logo .glow.wide i { background: var(--metal); animation-delay: -3s; }
-.sky-logo > a:hover .glow { opacity: 1; }
+.sky-logo > a:focus-visible { outline: 1px solid rgba(255, 255, 255, 0.7); outline-offset: 8px; border-radius: 2px; }
+.sky-logo img { display: block; width: 100%; height: 100%; object-fit: contain; filter: brightness(0) invert(1); }
 /* a name, until the logo file arrives */
-.sky-logo .face.text, .sky-logo .glow.text i {
-  -webkit-mask: none; mask: none; display: flex; flex-direction: column; align-items: center; justify-content: center;
-  font: 600 calc(var(--h, 40px) * 0.5) / 1 var(--display); letter-spacing: 0.02em; text-transform: uppercase; white-space: nowrap;
+.sky-logo .name {
+  display: flex; flex-direction: column; align-items: center; justify-content: center; height: 100%;
+  color: #fff; font: 600 calc(var(--h, 40px) * 0.5) / 1 var(--display); letter-spacing: 0.02em; text-transform: uppercase; white-space: nowrap;
 }
-.sky-logo .face.text { background: linear-gradient(180deg, var(--hi) 20%, var(--metal) 90%); -webkit-background-clip: text; background-clip: text; color: transparent; }
-.sky-logo .glow.text i { background: none; color: var(--hi); }
-.sky-logo .glow.wide.text i { color: var(--metal); }
-.sky-logo .text small { font: 500 0.27em/1.6 var(--body); letter-spacing: 0.32em; }
-@media (prefers-reduced-motion: reduce) { .sky-logo .glow i { animation: none; } }
-/* touch screens: no blur filter (see the hero's wordmark); a soft light behind the logo instead */
-@media (hover: none) {
-  .sky-logo .glow { filter: none; inset: -40% -18%; opacity: calc(var(--g) * 0.9); }
-  .sky-logo .glow.wide { display: none; }
-  .sky-logo .glow i { -webkit-mask: none; mask: none; inset: 0; background: radial-gradient(50% 50% at 50% 50%, color-mix(in srgb, var(--metal) 38%, transparent), transparent 70%); }
-  .sky-logo .glow.text i { color: transparent; }
-}
+.sky-logo .name small { font: 500 0.27em/1.6 var(--body); letter-spacing: 0.32em; }
 
 /* studies (?banners=…): clickable areas kept over the banners' logos */
 .banner-links { position: absolute; inset: 0; pointer-events: none; }

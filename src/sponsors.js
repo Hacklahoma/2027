@@ -1,10 +1,12 @@
 // The sponsors: one list for the whole page. Their logos float in the air in the underwater city,
-// coming out of the water with the buildings (Closing.jsx); they're real links, so screen readers and
+// fading in once the buildings are in place (Closing.jsx); they're real links, so screen readers and
 // keyboards get them too, and they show over the still painting where the live city doesn't run.
 //
 // Only confirmed sponsors go here. To add one: put the logo file in src/assets/sponsors/ (a transparent
-// PNG/WebP silhouette is best: it's shown in its tier's metal, glowing), import it, and add:
+// PNG/WebP is best), import it, and add:
 //   { name: 'Company', tier: 'gold' | 'silver' | 'bronze', src: companyLogo, ratio: 3, url: 'https://…' }
+// (The page shows logos in white, the usual version on a dark background. If a sponsor sends a white or
+// "reversed" logo file, use it as is.)
 //   ratio: the logo's width ÷ height · url: optional, where the logo links
 // Until a logo file arrives, the sponsor's name shows instead.
 import boeingLogo from './assets/sponsors/boeing.webp';
@@ -19,14 +21,14 @@ export const SPONSORS = [
 ];
 export const TIER_ORDER = { gold: 0, silver: 1, bronze: 2 };
 
-// The page shows each sponsor's logo floating in the air over the avenue, coming out of the water once the
-// city is built (Closing.jsx). Where they float: highest tier first, left and right of the street, then back
+// The page shows each sponsor's logo in the air over the avenue, fading in once the city is built and then
+// still, as plain as possible (Closing.jsx). Where they float: highest tier first, left and right of the street, then back
 // over the middle (x, y, z in metres; w: the logo's width; inAt: seconds into the build-in when it arrives;
 // the last building is in place at about 4.7 s).
 const LOGO_SLOTS = [
-  [-3.1, 4.6, 12, 2.75, 4.5], [3.1, 4.6, 12, 2.75, 4.85],
-  [0, 6.3, 16, 2.1, 5.2],
-  [-2.3, 6.6, 19, 1.95, 5.55], [2.3, 6.6, 19, 1.95, 5.9],
+  [-3.2, 4.6, 12, 3.4, 4.5], [3.2, 4.6, 12, 3.4, 4.85],
+  [0, 6.4, 16, 2.6, 5.2],
+  [-2.4, 6.7, 19, 2.4, 5.55], [2.4, 6.7, 19, 2.4, 5.9],
 ];
 // smaller tiers float a little smaller
 const LOGO_SCALE = { gold: 1.15, silver: 1, bronze: 0.9 };

@@ -4,9 +4,9 @@ Open questions for the Hacklahoma 2027 page, written down 2026-12-01. Mark each 
 
 ## Needed before launch
 
-1. **Sponsors.** Confirmed so far (2026-12-01): **Silver**: Boeing, Alias Cybersecurity. **Bronze**: Coca-Cola. No Gold yet; others are possible but not confirmed, so they stay off the page until they are. The sponsors' logos now float in the air in the underwater city ("Lighting the way."), arriving with the buildings, each in its tier's metal (gold, silver, bronze) with a soft glow; there's room for five as laid out. Still needed:
+1. **Sponsors.** Confirmed so far (2026-12-01): **Silver**: Boeing, Alias Cybersecurity. **Bronze**: Coca-Cola. No Gold yet; others are possible but not confirmed, so they stay off the page until they are. The sponsors' logos now sit in the air in the underwater city ("Lighting the way."), fading in once the city is built, then still. As the sponsor team asked, they're shown plainly in white (no glow, no motion); there's room for five as laid out. Still needed:
    - **Alias Cybersecurity's logo file** (SVG, or a transparent PNG) and the link it should go to. Boeing's and Coca-Cola's logos and links are already in, taken from the 2026 site; swap in newer official files if the sponsors send them.
-   - Are sponsors happy with their logo shown in a single metal colour (silver, bronze, gold), rather than their own brand colours?
+   - Can each sponsor send a **white ("reversed") version of their logo** for dark backgrounds? We show their current files in white; their own approved white files would be the least altered.
    - Logos link to each sponsor's site (as on the 2026 page). Is that wanted?
    - Should there be a **"Become a sponsor"** link somewhere (it was on the old sponsor wall, emailing hacklahoma@ou.edu)?
 2. ~~**Register and "Get event updates".**~~ **Decided 2026-12-01:** there's one action, Register, everywhere (hero, closing, and the nav once you're past the hero's button), all pointing at the Hacksy application (`src/links.js`). Still to confirm: is that the right link, and is the event published and reliably up?
