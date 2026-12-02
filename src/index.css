@@ -41,6 +41,12 @@ a { color: inherit; }
   transition: box-shadow 0.3s;
 }
 .btn-sm:hover { box-shadow: 0 0 24px rgba(246, 236, 217, 0.25); }
+/* the nav's Register: hidden over the hero (which has its own), it comes in once you've scrolled past */
+.btn-sm.reg { transition: opacity 0.5s ease, transform 0.5s cubic-bezier(0.2, 0.7, 0.2, 1), visibility 0s linear 0s, box-shadow 0.35s ease; }
+.btn-sm.reg.away {
+  opacity: 0; transform: translateY(-8px); visibility: hidden; pointer-events: none;
+  transition: opacity 0.3s ease, transform 0.3s ease, visibility 0s linear 0.3s;
+}
 @media (max-width: 760px) {
   .nav ul { display: none; }
   .nav { gap: 12px; padding-top: calc(14px + env(safe-area-inset-top, 0px)); padding-bottom: 14px; }
@@ -337,9 +343,47 @@ a { color: inherit; }
 .city-fade {
   position: absolute; inset: 0; pointer-events: none;
   background:
-    linear-gradient(to bottom, var(--bg) 0, rgba(7, 18, 28, 0.86) 10%, rgba(7, 18, 28, 0.35) 22%, rgba(7, 18, 28, 0) 34%),
-    linear-gradient(to top, var(--bg) 0, rgba(7, 18, 28, 0.6) 6%, rgba(7, 18, 28, 0) 18%);
+    /* a cup: the solid colour from above dips deepest in the middle (behind the call to action) and rises
+       at the sides, where the tall near buildings come up out of it */
+    radial-gradient(ellipse 58% 46% at 50% 0%, var(--bg) 0, var(--bg) 38%, rgba(7, 18, 28, 0.7) 62%, rgba(7, 18, 28, 0) 100%),
+    linear-gradient(to bottom, var(--bg) 0, rgba(7, 18, 28, 0.55) 6%, rgba(7, 18, 28, 0) 16%),
+    linear-gradient(to top, var(--bg) 0, rgba(7, 18, 28, 0.6) 6%, rgba(7, 18, 28, 0) 18%),
+    radial-gradient(120% 95% at 50% 62%, rgba(3, 12, 20, 0) 55%, rgba(3, 12, 20, 0.42) 100%);   /* the eye goes down the avenue */
 }
+
+/* ── sponsors (Sponsors.jsx): end credits after the city, one row per tier ── */
+.sponsors { padding-top: clamp(40px, 5vw, 70px); padding-bottom: clamp(90px, 10vw, 140px); text-align: center; }
+.page .sponsors h2 { font-size: clamp(36px, 4vw, 58px); }
+.sponsors-note { margin: 18px auto 0; max-width: 30em; font-size: clamp(14.5px, 1.1vw, 16px); color: rgba(246, 236, 217, 0.66); }
+.tier { margin-top: clamp(48px, 5.5vw, 70px); }
+.tier + .tier { margin-top: clamp(40px, 4.5vw, 56px); }
+.tier-label { margin: 0 0 clamp(22px, 2.4vw, 30px); font: 400 11px/1 var(--mono); letter-spacing: 0.24em; text-transform: uppercase; color: rgba(232, 184, 106, 0.85); }
+.wall {
+  list-style: none; margin: 0 auto; padding: 0; max-width: 1100px;
+  display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: clamp(28px, 3.5vw, 44px) clamp(44px, 6vw, 88px);
+}
+.wall li { --s: 1; display: flex; align-items: center; justify-content: center; }
+.wall a { display: flex; }
+/* every logo fills its tier's area at its own shape (sizes set per logo in Sponsors.jsx) */
+.wall img, .logo-ph { width: calc(var(--w) * var(--s)); height: calc(var(--h) * var(--s)); }
+.wall img { object-fit: contain;
+  filter: brightness(0) invert(0.92) sepia(0.18); opacity: 0.8; transition: filter 0.4s ease, opacity 0.4s ease; }
+.wall img:hover, .wall a:focus-visible img { filter: none; opacity: 1; }
+.wall img.photo { filter: none; opacity: 0.92; border-radius: 50%; object-fit: cover; }
+/* placeholder: the rough shape of the logo, with the sponsor's name, until the file arrives */
+.logo-ph {
+  display: inline-flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; padding: 0 8px;
+  box-sizing: border-box; border: 1px dashed rgba(246, 236, 217, 0.26); border-radius: 4px;
+  background: rgba(246, 236, 217, 0.03); color: rgba(246, 236, 217, 0.5);
+}
+.logo-ph.photo { border-radius: 50%; aspect-ratio: 1; }
+.logo-ph em { font: normal 10px/1.2 var(--mono); letter-spacing: 0.12em; text-transform: uppercase; text-align: center; }
+.become {
+  display: inline-flex; gap: 10px; margin-top: clamp(56px, 6vw, 80px); font-size: 14px; color: var(--amber); text-decoration: none;
+  border-bottom: 1px solid rgba(232, 184, 106, 0.35); padding-bottom: 4px; transition: border-color 0.3s ease;
+}
+.become:hover { border-color: var(--amber); }
+@media (max-width: 560px) { .wall { gap: 28px 24px; } .wall li { --s: 0.78; } }
 
 /* ── footer ── */
 .footer { padding-top: 20px; padding-bottom: calc(30px + env(safe-area-inset-bottom, 0px)); }

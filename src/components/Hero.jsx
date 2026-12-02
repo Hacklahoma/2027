@@ -3,6 +3,7 @@ import personUrl from '../assets/person.webp';
 import stillUrl from '../assets/hero/hero-still.webp';
 import stillTallUrl from '../assets/hero/hero-still-tall.webp';
 import { probeGpu } from '../scene/gpu.js';
+import { REGISTER_URL } from '../links.js';
 import { ArrowUpRight } from './ArrowUpRight.jsx';
 
 /**
@@ -113,9 +114,8 @@ export default function Hero({ onReady }) {
           Let your curiosity set sail. A student hackathon for big ideas, new connections, and the things you
           haven't imagined yet.
         </p>
-        {/* TODO: point at the event-updates signup once it exists */}
-        <a className="cta rise" style={{ '--d': '2.4s' }} href="#updates">
-          Get event updates <ArrowUpRight size={12} />
+        <a className="cta rise" style={{ '--d': '2.4s' }} href={REGISTER_URL}>
+          Register <ArrowUpRight size={12} />
         </a>
         <p className="fine rise" style={{ '--d': '2.75s' }}>First-time hackers. Seasoned makers. Everyone aboard.</p>
       </div>

@@ -5,7 +5,7 @@ import { Lines } from './Lines.jsx';
 // TODO: confirm the 2026 answers still hold for 2027 (cost, age, travel, team size).
 const QA = [
   ['What is Hacklahoma?', 'A student hackathon at the University of Oklahoma, bringing curious people together to imagine, learn, and build.'],
-  ['When and where is it?', 'February 6–7, 2027, at the University of Oklahoma in Norman. Get event updates and we’ll send registration details as soon as they’re ready.'],
+  ['When and where is it?', 'February 6–7, 2027, at the University of Oklahoma in Norman. Register to save your spot.'],
   ['Do I need coding experience?', 'You don’t need to have it all figured out. Beginners, designers, makers, and experienced hackers all have something to bring.'],
   ['Do I need a team or an idea?', 'Come with friends or come ready to meet new people. A conversation is often where the best ideas begin. Teams can have up to four people.'],
   ['How much does it cost?', 'Nothing. Hacklahoma is free for students, and meals are provided throughout the event.'],

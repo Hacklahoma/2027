@@ -75,19 +75,95 @@ and make the edges of the image darker, so it can sit inside a rounded arch fram
 
 ---
 
-## 2. The city under the sea (closing image, and card 03 "Make waves")
+## 2. The city under the sea, in layers (closing section, 2026-12-01)
 
-> A painterly, anime-inspired illustration with soft brushwork and rich detail. A quiet underwater city on
-> the sea floor, protected by a vast glass dome with elegant arched iron ribs. We look straight down a
-> long stone street in one-point perspective: old ornate buildings line both sides, their windows and
-> hanging lanterns glowing warm amber; seagrass and coral grow along the walls. At the far end of the
-> street, a domed hall with a glowing arched doorway is the brightest point. Beyond the glass, deep teal
-> water with faint schools of fish and soft light rays from far above. Calm, wondrous, inviting.
-> Deep navy and teal palette, warm amber only in the lanterns and doorway. Wide 21:9 composition,
-> symmetrical, darker toward the top and bottom edges. No people, no text.
+Replaces the Figma's city image (likely from the internet). One master painting in the hero's style,
+then peeled front to back with edits, so every layer is complete: the buildings slide in from the sides
+over a finished background and nothing ever shows a hole. Run everything **in one ChatGPT chat**, each
+edit on the **latest** image, and download each result at full size (PNG). Keep the same size throughout
+(landscape, 1536×1024).
 
-**Follow-up edit (if needed):** "Same image, but darken the top quarter into deep navy water so it
-fades smoothly into a dark web page above it."
+### Step 1: the master (text only, no image attached; run 3–4 times, send the best 2)
+
+Revised after the first runs (plain, warm-brown, mirrored townhouses): the buildings now belong under the
+sea, take the water's cool colour, and differ from each other; the street is wider and fades into haze.
+
+> A hand-painted, painterly illustration in the style of a quiet animated-film background: loose, visible
+> brushstrokes, soft edges, simplified shapes, and restrained detail. A sunken city under the sea at night,
+> seen at eye level, looking straight down one long, wide stone avenue in one-point perspective, the
+> vanishing point a little below the centre of the frame.
+>
+> Overhead, a tall arched glass tunnel covers the whole avenue, held by a few slender dark iron ribs.
+> Through the glass is deep, dark blue water, a few faint shafts of moonlight from far above, and two or
+> three small schools of distant fish.
+>
+> Along each side stand three separate buildings, stepping back into the distance: a tall one at the very
+> edge of the frame, a medium one behind it, and a smaller one further back. Narrow, dark alleys separate
+> them, so every building is its own block with a clear silhouette. Nothing crosses between buildings or
+> over the avenue: no cables, banners, arches or plants joining them.
+>
+> The buildings belong under the sea: old weathered sea-stone in cool blue-grey and teal, softened by
+> barnacles, small corals, sea anemones and trailing kelp on their ledges and cornices; rounded arched
+> windows, a few round porthole windows, and shell and wave motifs carved over the doors. Each building is
+> different: different heights and widths, different rooflines (a small green copper dome, a slim
+> lighthouse-like turret, a stepped gable, a rounded parapet), and the two sides are not mirror images.
+> Each has a few softly lit warm windows and its own iron lantern, each lantern a different shape. The
+> stone stays cool; warmth appears only where lantern and window light falls on it.
+>
+> At the far end, a domed hall with a warmly glowing arched doorway and a few wide steps, softened by blue
+> water haze; the far buildings fade into that haze. The avenue is wet stone that softly reflects the
+> lanterns, with a little sand and a few shells along its edges.
+>
+> Palette: deep navy and teal, quiet and dark, with warm amber only in the lanterns, windows and the
+> doorway. Calm, cinematic, still. Muted colours, not glossy, not hyper-detailed, no ornate clutter, no
+> glow on everything. No people, no boats, no text, no border. Landscape, 3:2.
+
+**If it comes out too busy or too bright:** "Same image, but darker and calmer: fewer details, softer
+brushwork, deeper navy shadows, and warm light only in the lanterns, windows and doorway."
+
+**If buildings touch or overlap a lot:** "Same image, but leave a clear dark alley between every building
+on both sides, so each building stands on its own."
+
+### Step 2: peel it, front to back (edits on the chosen master, in order)
+
+Chosen master: `explorations/city/layers/master-candidate-1.webp` (1536×1024). Its pieces, near to far:
+left: the big building with the shell-carved door → the tower with the green copper dome → the building
+with the stepped gable; right: the tall building with the spiral carving, together with the slim
+lighthouse turret beside it → the building with the stepped, castle-like top and square lantern → the
+small far buildings. The domed hall, the tunnel, the avenue and the water stay as the background.
+Send me each result as you go.
+
+**Optional polish first** (the even dots of barnacles and the pink coral clusters are the most
+"generated"-looking part):
+
+> Edit this image. Keep everything exactly the same, but make the barnacles and corals fewer and subtler:
+> a few small clusters here and there, painted loosely, not dotted evenly over every wall.
+
+**Edit A (the nearest pair):**
+
+> Edit this image. Remove only the nearest building on the left (the big one with the shell carved over
+> its door) and, on the right, the nearest building (the one with the spiral carving) together with the
+> slim lighthouse turret beside it. Where they stood, paint what was behind them: the next buildings shown
+> in full, the glass tunnel wall with dark water beyond it, and the avenue with its sand and shells. Keep
+> everything else exactly the same: framing, perspective, style, colours and lighting.
+
+**Edit B (the middle pair):**
+
+> Edit this image. Remove only the tower with the green copper dome on the left and the building with the
+> stepped, castle-like top and the square lantern on the right. Where they stood, paint what was behind
+> them: the farther buildings shown in full, the glass tunnel wall with dark water beyond it, and the
+> avenue. Keep everything else exactly the same.
+
+**Edit C (the last buildings, leaving the empty avenue):**
+
+> Edit this image. Remove all the remaining buildings on both sides of the avenue. Keep the glass tunnel,
+> the wet stone avenue, the domed hall at the far end with its blue haze, and the water beyond the glass
+> exactly as they are. Where the buildings stood, continue the avenue's edge, the tunnel wall and the dark
+> water. Keep everything else exactly the same.
+
+**If an edit changes too much** (moves the tunnel, changes colours or the far hall): "Undo that. Keep the
+tunnel, the far hall, the street and the colours exactly as they were; only remove [the buildings] and
+fill in behind them."
 
 ---
 

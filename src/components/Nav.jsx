@@ -1,17 +1,26 @@
 import { useEffect, useState } from 'react';
 import { ArrowUpRight } from './ArrowUpRight.jsx';
 import { useSection } from './useSection.js';
+import { REGISTER_URL } from '../links.js';
 
 export default function Nav() {
   const [solid, setSolid] = useState(false);
   const experience = useSection('experience');   // Tyler's section; the link appears once it's on the page
 
+  // Register only shows once the hero's own, big Register button has scrolled up out of sight
+  const [past, setPast] = useState(false);
+
   // a backing appears once you've scrolled most of the way past the hero
   useEffect(() => {
-    const onScroll = () => setSolid(window.scrollY > window.innerHeight * 0.6);
+    const onScroll = () => {
+      setSolid(window.scrollY > window.innerHeight * 0.6);
+      const cta = document.querySelector('.hero .cta');
+      setPast(!cta || cta.getBoundingClientRect().bottom <= 72);   // gone up behind the nav bar
+    };
     onScroll();
     window.addEventListener('scroll', onScroll, { passive: true });
-    return () => window.removeEventListener('scroll', onScroll);
+    window.addEventListener('resize', onScroll);
+    return () => { window.removeEventListener('scroll', onScroll); window.removeEventListener('resize', onScroll); };
   }, []);
 
   return (
@@ -23,7 +32,9 @@ export default function Nav() {
           {experience && <li><a href="#experience">The Experience</a></li>}
           <li><a href="#faq">FAQ</a></li>
         </ul>
-        <a className="btn-sm rise" style={{ '--d': '1.2s' }} href="https://hacksy.app/events/hack-ou/hacklahoma-2027/apply">Register <ArrowUpRight size={11} /></a>
+        <a className={`btn-sm reg${past ? '' : ' away'}`} href={REGISTER_URL} aria-hidden={!past} tabIndex={past ? undefined : -1}>
+          Register <ArrowUpRight size={11} />
+        </a>
       </div>
       {/* MLH 2027 season member badge, required top right; "gray" is MLH's navy */}
       <a
