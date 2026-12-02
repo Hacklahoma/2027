@@ -47,7 +47,7 @@ const bannerMode = study === 'hang' || study === 'float' ? study : null;
 const banners = bannerMode ? bannerLayout(bannerMode) : [];
 const logos = bannerMode ? [] : logoLayout();
 
-const FADE = 1.6;   // seconds a logo takes to fade in
+const FADE = 1.1;   // seconds a logo takes to fade in
 const clamp01 = (x) => Math.min(1, Math.max(0, x));
 const smooth = (x) => { const t = clamp01(x); return t * t * (3 - 2 * t); };
 

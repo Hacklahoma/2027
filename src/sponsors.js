@@ -23,12 +23,12 @@ export const TIER_ORDER = { gold: 0, silver: 1, bronze: 2 };
 
 // The page shows each sponsor's logo in the air over the avenue, fading in once the city is built and then
 // still, as plain as possible (Closing.jsx). Where they float: highest tier first, left and right of the street, then back
-// over the middle (x, y, z in metres; w: the logo's width; inAt: seconds into the build-in when it arrives;
-// the last building is in place at about 4.7 s).
+// over the middle (x, y, z in metres; w: the logo's width; inAt: seconds into the build-in when it starts to
+// fade in; the last building has visibly settled at about 3.9 s, its long ease finishing by 4.7 s).
 const LOGO_SLOTS = [
-  [-3.2, 4.6, 12, 3.4, 4.5], [3.2, 4.6, 12, 3.4, 4.85],
-  [0, 6.4, 16, 2.6, 5.2],
-  [-2.4, 6.7, 19, 2.4, 5.55], [2.4, 6.7, 19, 2.4, 5.9],
+  [-3.2, 4.6, 12, 3.4, 3.9], [3.2, 4.6, 12, 3.4, 4.1],
+  [0, 6.4, 16, 2.6, 4.3],
+  [-2.4, 6.7, 19, 2.4, 4.5], [2.4, 6.7, 19, 2.4, 4.7],
 ];
 // smaller tiers float a little smaller
 const LOGO_SCALE = { gold: 1.15, silver: 1, bronze: 0.9 };
