@@ -1,3 +1,4 @@
-# The new site lives at /preview (behind the preview password); everything else is the announcement.
-/preview/*  /preview/index.html  200
-/*          /index.html          200
+# The site is the root page. The old preview address (used before launch) goes to it.
+/preview    /   301
+/preview/*  /   301
+/*          /index.html   200

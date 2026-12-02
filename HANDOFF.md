@@ -5,9 +5,8 @@ Last updated 2026-12-01. Read this first in a new session.
 ## Where things stand
 
 - **Live:** `main` deploys to Netlify at **https://2027.hacklahoma.org**.
-  - **`/`** is the original plain black announcement ("Hacklahoma 2027 will be held on February 6-7, 2027"). **Don't change the root unless asked.** It was replaced by mistake once and had to be restored.
-  - **`/preview`** is the new site, behind a preview password (not case-sensitive). The password isn't written down here because this repo is shared; ask the user. Only its hash is in `Gate.jsx`.
-- **Branches (since 2026-12-01):** `main` is the source of truth and has everything (`pivot` and `OceanEndingTest` are old and no longer updated). Small fixes go on `main`; a big new change gets its own branch off `main`, merged back when the user says. Pushing `main` deploys (the root stays the announcement; the site is at `/preview`).
+  - **Launched 2026-12-01:** the site is the root page **`/`**, public, with no password. The old plain announcement page and the preview password gate are gone (both are in git history: `src/announcement/`, `src/components/Gate.jsx`, `preview/index.html`). Old **`/preview`** links redirect (301) to `/`.
+- **Branches (since 2026-12-01):** `main` is the source of truth and has everything (`pivot` and `OceanEndingTest` are old and no longer updated). Small fixes go on `main`; a big new change gets its own branch off `main`, merged back when the user says. Pushing `main` deploys straight to the public site.
 - **The page today:** Hero → "The spirit of Hacklahoma" → [Tyler's "Find your current" cards go here] → "Your journey" (added 2026-12-01) → FAQ ("A little guidance before you set sail") → the closing city, now the sponsors' section ("Our 2027 sponsors / Lighting the way.", Register, and the sponsors' logos floating in the city as it builds; changed 2026-12-01, replacing "Let’s see where your spark goes." and the separate sponsor wall) → Footer. It works on desktop and on phones from 320 to 440pt wide, and the user has confirmed it's smooth on their iPhone 17.
 - **Next up:** the "Find your current" section (Figma layout; see Next steps), and wiring Register to the Hacksy sign-up link once someone copies it (see Registration).
 
@@ -34,17 +33,15 @@ The layout blueprint is the Figma file (see Reference material). Content facts c
 
 ## The site (React + Vite)
 
-### Two pages, one build
+### One page
 
-- `index.html` → `src/announcement/` (`main.jsx`, `App.jsx`, `announcement.css`): the root announcement. Tiny; loads none of the new site.
-- `preview/index.html` → `src/main.jsx`: the new site. Has `<meta name="robots" content="noindex, nofollow">`.
-- `vite.config.js`: builds both (`rollupOptions.input`), outputs to `build/` for Netlify, and sends `Cache-Control: no-store` from `vite preview` (testing only).
-- `public/_redirects`: `/preview/*` → `/preview/index.html`, everything else → `/index.html`.
+- `index.html` → `src/main.jsx`: the site (search engines may index it now; the page description is in `index.html`).
+- `vite.config.js`: builds it to `build/` for Netlify, and sends `Cache-Control: no-store` from `vite preview` (testing only).
+- `public/_redirects`: `/preview` and `/preview/*` → `/` (301), everything else → `/index.html`.
 
 ### The new site (`src/`)
 
-- `main.jsx`: wraps the app in **`Gate`** and adds a `motion` class unless reduced motion is on.
-- `components/Gate.jsx`: the preview lock. It stores only a SHA-256 hash of the lowercased password and checks input lowercased. It uses `crypto.subtle`, with a pure-JS SHA-256 fallback for plain http (phone testing over Wi-Fi), and remembers the unlock in `localStorage` (`hk27-preview`). It's a light gate, not real security: the code is public. **Remove it and the noindex tag at launch.** For real protection, use Netlify's paid password protection.
+- `main.jsx`: mounts the app and adds a `motion` class unless reduced motion is on.
 - `App.jsx`: Nav, Hero, then a `.page` wrapper with Spirit, Faq and Footer. It runs `observeReveals` from `motion/scroll.js`, which adds `.in` to `[data-reveal]` elements when they scroll into view.
 - **Register** (2026-12-01): one action everywhere: the hero's and the closing section's buttons and the nav's all go to the Hacksy application (`src/links.js`, `REGISTER_URL`). The nav's Register is hidden while the hero's own Register button is on screen and comes in once it has scrolled up behind the nav. The closing line under the heading is now "Save your spot at Hacklahoma 2027."
 - `components/Nav.jsx`: wordmark, About and FAQ links (hidden on phones), Register (**TODO href `#register`**), and the **MLH 2027 member badge**. The badge is MLH's "gray" (navy) variant, hangs from the top-right corner, fades in with the hero and tucks up out of view once you scroll past the hero. MLH requires it top-right, and Hacklahoma must be an official MLH member event to use it.
@@ -67,7 +64,7 @@ The layout blueprint is the Figma file (see Reference material). Content facts c
 - `components/useSection.js`: the nav's "The Experience" and the footer's "Experience" links appear only once a section with `id="experience"` is on the page (Tyler is building "Find your current").
 - `components/Footer.jsx`: the wordmark alone (no tagline, as asked 2026-12-01), About and FAQ links, © line, email, MLH Code of Conduct.
 - `components/Lines.jsx`: headings that rise in line by line (used by Spirit and FAQ).
-- `index.css`: all styles. Fonts are Cormorant Garamond (400/500/700 and italic), DM Sans and DM Mono, from Google Fonts in `preview/index.html`.
+- `index.css`: all styles. Fonts are Cormorant Garamond (400/500/700 and italic), DM Sans and DM Mono, from Google Fonts in `index.html`.
 
 ### The 3D hero (`src/scene/`, framework-free three.js 0.160.0, pinned)
 
@@ -134,7 +131,7 @@ Bryan says a Hacklahoma event already exists on **Hacksy**, the user's own hacka
 4. **Sponsors:** no 2027 list yet.
 5. **Intro not wired:** mount the scene with `intro: true`, call `playSparkIntro({ target: face, wordEl: moon, hooks: scene.intro, ready, style: 'orbit' })`, drop `.rise` from the h1, play once per session, and keep the reduced-motion path. It now also has to coexist with the `ready` / fonts reveal and the phone tiers.
 6. **Desktop sky draw-on** still uploads about 6 GB of textures in its first 10 s (fine on desktop GPUs, wasteful). Fixing it properly means editing `sky.js`, which also holds the local gilded code.
-7. **At launch:** remove the Gate and the noindex tag, decide what replaces the root announcement, and confirm the MLH member-event status.
+7. **Launched (2026-12-01):** the gate and noindex are gone and the site is the root. Still to confirm: the MLH member-event status.
 
 ## Next steps (suggested)
 
@@ -179,9 +176,9 @@ Standalone pages; their scene modules are symlinks to `src/scene/`.
 ## Running
 
 `.claude/launch.json` entries (use `preview_start` with the name):
-- **`site`:** dev server, http://localhost:5182 (the new site is at `/preview/`). It runs React StrictMode, so the scene is built twice; don't judge performance here.
+- **`site`:** dev server, http://localhost:5182 (the site is at `/`). It runs React StrictMode, so the scene is built twice; don't judge performance here.
 - **`built`:** production build + `vite preview` on http://localhost:5183. Use this for performance measurements.
-- **`lan`:** production build served on the Wi-Fi at port 5184, for the user to test on their phone: `http://<Mac's LAN IP>:5184/preview/?fps` (find the IP with `ipconfig getifaddr en0`). Stop it when done.
+- **`lan`:** production build served on the Wi-Fi at port 5184, for the user to test on their phone: `http://<Mac's LAN IP>:5184/?fps` (find the IP with `ipconfig getifaddr en0`). Stop it when done.
 - **`studies`:** `explorations/` on port 5181.
 - Build: `npm run build` → `build/` (both pages).
 
