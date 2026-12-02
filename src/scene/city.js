@@ -33,13 +33,14 @@ const FAR = 120;                      // the hall at the end
 // each building: where its base meets the avenue (painting y) sets its depth; which side it comes from;
 // when it arrives (s); and its lantern(s) for the halo (painting x, y, radius)
 // haze: how much deep water stays between us and it (far ones sit back into the sea)
+// bubbles: where along its foot (painting x) a stream of bubbles rises as it settles
 const BUILDINGS = [
-  { name: 'far-left',   side: -1, baseY: 800, at: 0.0,  haze: 0.13, lamps: [[616, 710, 17]] },
-  { name: 'far-right',  side: 1,  baseY: 800, at: 0.3,  haze: 0.13, lamps: [[999, 702, 18]] },
-  { name: 'mid-left',   side: -1, baseY: 838, at: 0.8,  haze: 0.05, lamps: [[466, 640, 24]] },
-  { name: 'mid-right',  side: 1,  baseY: 842, at: 1.1,  haze: 0.05, lamps: [[1167, 659, 30]] },
-  { name: 'near-left',  side: -1, baseY: 882, at: 1.6,  haze: 0.0,  lamps: [[269, 526, 30]] },
-  { name: 'near-right', side: 1,  baseY: 884, at: 1.9,  haze: 0.0,  lamps: [[1361, 608, 34], [1277, 158, 20]] },
+  { name: 'far-left',   side: -1, baseY: 800, at: 0.0,  haze: 0.13, lamps: [[616, 710, 17]], bubbles: [560, 630] },
+  { name: 'far-right',  side: 1,  baseY: 800, at: 0.3,  haze: 0.13, lamps: [[999, 702, 18]], bubbles: [975, 1060] },
+  { name: 'mid-left',   side: -1, baseY: 838, at: 0.8,  haze: 0.05, lamps: [[466, 640, 24]], bubbles: [400, 500] },
+  { name: 'mid-right',  side: 1,  baseY: 842, at: 1.1,  haze: 0.05, lamps: [[1167, 659, 30]], bubbles: [1110, 1220] },
+  { name: 'near-left',  side: -1, baseY: 882, at: 1.6,  haze: 0.0,  lamps: [[269, 526, 30]], bubbles: [180, 280] },
+  { name: 'near-right', side: 1,  baseY: 884, at: 1.9,  haze: 0.0,  lamps: [[1361, 608, 34], [1277, 158, 20]], bubbles: [1260, 1390] },
 ];
 const EMERGE = 2.8;   // seconds each building takes to come out of the water
 const DRIFT = 0.06;   // how far it drifts in from its side, as a share of the frame's width
@@ -127,6 +128,7 @@ const baseFrag = /* glsl */`
   precision highp float;
   uniform sampler2D uMap;
   uniform float uTime, uLite, uDebug, uOnL, uOnR, uDoor;
+  uniform vec2 uStir;   // the water light brightening as each side's buildings arrive
   varying vec3 vW; varying vec4 vS;
   ${PROJECT}
   ${NOISE}
@@ -159,6 +161,7 @@ const baseFrag = /* glsl */`
     // water light, cast down through the glass onto the avenue
     vec2 cp = vec2(vW.x, dist) * 0.11;
     float lit = floorW * 0.85 * exp(-dist / 55.0);
+    lit *= 1.0 + mix(uStir.x, uStir.y, smoothstep(-1.5, 1.5, vW.x));
     float ca = (uLite > 0.5 || lit < 0.01) ? 0.0 : caustic(cp, uTime * 0.32);
     col = 1.0 - (1.0 - col) * (1.0 - vec3(0.42, 0.86, 1.0) * pow(ca, 0.55) * lit);
 
@@ -271,6 +274,81 @@ const speckFrag = /* glsl */`
     vec2 c = gl_PointCoord - 0.5; float r = length(c);
     float a = vK > 0.5 ? smoothstep(0.5, 0.36, r) * (0.35 + 0.65 * smoothstep(0.2, 0.45, r)) : smoothstep(0.5, 0.0, r);
     gl_FragColor = vec4(vec3(0.62, 0.9, 1.0) * a * vA * 0.55, 1.0);
+  }
+`;
+
+// sea mist: a soft sheet across the avenue, densest along the street. It thins into wisps and drifts
+// outward as the buildings on its side arrive, and settles to a faint haze
+const mistVert = /* glsl */`
+  varying vec2 vP; varying float vD;
+  void main(){ vP = position.xy; vec4 wp = modelMatrix * vec4(position, 1.0); vD = -wp.z; gl_Position = projectionMatrix * viewMatrix * wp; }
+`;
+const mistFrag = /* glsl */`
+  precision highp float;
+  uniform float uTime, uSeed, uA;
+  uniform vec2 uDen, uOut;     // per side (left, right): how dense, how far it has drifted outward
+  varying vec2 vP; varying float vD;
+  ${NOISE}
+  void main(){
+    float side = smoothstep(-2.5, 2.5, vP.x);
+    float d = mix(uDen.x, uDen.y, side);
+    float x = vP.x - sign(vP.x) * mix(uOut.x, uOut.y, side) * 2.2;
+    vec2 q = vec2(x * 0.15 + uTime * 0.035 + uSeed, vP.y * 0.34 - uTime * 0.012);
+    float n = 0.65 * snoise(q) + 0.35 * snoise(q * 2.3 + vec2(-uTime * 0.03, uSeed));
+    float m = n * 0.5 + 0.5;
+    // where there's mist: everywhere when dense; only its thicker wisps as it thins
+    float cover = smoothstep(0.0, 0.45, m + d - 0.72);
+    // hugging the street, taller when dense; its top edge is ragged
+    float h = vP.y + n * 0.7;
+    float v = exp(-max(h, 0.0) / (1.0 + 2.8 * d));
+    float walls = smoothstep(${WALL.toFixed(1)}, ${(WALL - 2.5).toFixed(1)}, abs(vP.x)) * 0.5 + 0.5;
+    float a = uA * cover * v * walls * (0.35 + 0.65 * d) * (0.45 + 0.55 * m) * smoothstep(0.0, 0.25, vP.y + 0.05);
+    // silt catching the light: paler than the water around it, palest in its thickest folds
+    vec3 col = mix(vec3(0.12, 0.31, 0.39), vec3(0.34, 0.60, 0.68), smoothstep(0.25, 0.9, m));
+    gl_FragColor = vec4(col, a);
+  }
+`;
+
+// bubbles escaping as a building settles: uneven bursts from around its foot and ledges, a fizz of tiny
+// ones or a few big ones with small ones trailing, and the odd straggler. Big bubbles rise faster and
+// wobble; tiny ones dawdle and drift with the water
+const bubVert = /* glsl */`
+  attribute vec4 aBub;           // x: building, y: delay (s), z: size (m), w: seed
+  uniform float uTime, uPx;
+  uniform float uStart[6];       // scene time each building's bubbles start
+  varying float vA, vBig;
+  void main(){
+    float age = uTime - uStart[int(aBub.x + 0.5)] - aBub.y;
+    float size = aBub.z, sd = aBub.w;
+    float big = smoothstep(0.035, 0.08, size);
+    float life = mix(1.6, 2.8, big) + fract(sd * 7.1) * 1.6;
+    float k = clamp(age / life, 0.0, 1.0);
+    vec3 p = position;
+    float v = (0.28 + size * 7.5) * (0.8 + fract(sd * 3.3) * 0.45);
+    p.y += age * v + age * age * 0.08 * big;
+    // big ones zigzag; small ones are carried off sideways by the water
+    p.x += sin(age * (4.0 + fract(sd * 5.7) * 3.0) + sd * 6.28) * (0.03 + 0.07 * fract(sd * 9.1)) * big;
+    p.x += sin(age * 0.9 + sd * 17.0) * 0.12 * age * (1.0 - big);
+    p.z += cos(age * 0.7 + sd * 11.0) * 0.08 * age;
+    vec4 mv = modelViewMatrix * vec4(p, 1.0);
+    gl_PointSize = clamp(size * (1.0 + k * 0.3) * uPx / -mv.z, 1.2, 14.0);
+    float fadeOut = smoothstep(1.0, mix(0.5, 0.75, big), k);
+    vA = step(0.0, age) * step(age, life) * smoothstep(0.0, 0.1, k) * fadeOut * (0.55 + 0.45 * fract(sd * 13.3));
+    vBig = big;
+    gl_Position = projectionMatrix * mv;
+  }
+`;
+const bubFrag = /* glsl */`
+  precision highp float;
+  varying float vA, vBig;
+  void main(){
+    if (vA < 0.01) discard;
+    vec2 c = gl_PointCoord - 0.5; float r = length(c);
+    float ring = smoothstep(0.5, 0.4, r) * (0.2 + 0.8 * smoothstep(0.18, 0.44, r));
+    float glint = smoothstep(0.14, 0.0, length(c - vec2(-0.14, -0.14)));
+    float dot = smoothstep(0.5, 0.05, r);        // a tiny bubble is just a point of light
+    float a = mix(dot * 1.15, ring * 0.6 + glint * 0.8, vBig);
+    gl_FragColor = vec4(vec3(0.66, 0.92, 1.0) * a * vA * 0.7, 1.0);
   }
 `;
 
@@ -415,9 +493,11 @@ export function createCity(el, { urls, lite = false, assembled = false, onFrame,
   };
   const liteU = { value: lite ? 1 : 0 };
   const onL = { value: 0 }, onR = { value: 0 }, doorU = { value: 1 };
+  const stirU = { value: new THREE.Vector2() };
   const textures = [], disposables = [];
   const cards = [];
-  let schools = null, specks = null, fish = null;
+  let schools = null, specks = null, fish = null, bubbles = null;
+  const mists = [];
   let dead = false;
 
   const frame = () => new Promise((r) => requestAnimationFrame(() => r()));
@@ -466,7 +546,7 @@ export function createCity(el, { urls, lite = false, assembled = false, onFrame,
     geo.setAttribute('aSurf', new THREE.BufferAttribute(surf, 4));
     geo.setIndex(idx);
     const baseMat = new THREE.ShaderMaterial({
-      uniforms: { ...shared, uMap: { value: baseTex }, uLite: liteU, uOnL: onL, uOnR: onR, uDoor: doorU,
+      uniforms: { ...shared, uMap: { value: baseTex }, uLite: liteU, uOnL: onL, uOnR: onR, uDoor: doorU, uStir: stirU,
         uDebug: { value: +(params.get('citydbg') || 0) } },
       vertexShader: baseVert, fragmentShader: baseFrag, side: THREE.DoubleSide,
     });
@@ -512,6 +592,67 @@ export function createCity(el, { urls, lite = false, assembled = false, onFrame,
 
       cards.push({ b, group, mesh, mat: m, halo: hm, z, x0: tl.x, x1: br.x, phase: i * 13.1 });
     });
+
+    // sea mist: sheets across the avenue between the rows of buildings, so each building comes out
+    // through mist in front of it, with mist still behind it. row: the pair whose arrival clears it
+    // (-1: all of that side's); lag: how long after that pair starts coming in it starts clearing.
+    const MIST = lite ? [{ z: 19, order: 11.5, a: 0.5, rest: 0.18, row: -1, lag: 0.3 }] : [
+      { z: 31, order: 9.5, a: 0.5, rest: 0.22, row: 0, lag: 0.9 },    // behind the far pair
+      { z: 19, order: 11.5, a: 0.48, rest: 0.16, row: 0, lag: 0.3 },  // between the far and middle pairs
+      { z: 12, order: 13.5, a: 0.42, rest: 0.1, row: 1, lag: 0.3 },   // between the middle and nearest pairs
+    ];
+    MIST.forEach((s, i) => {
+      const g = new THREE.PlaneGeometry(2 * WALL, 7.5, 1, 1); g.translate(0, 3.75, 0);
+      const m = new THREE.ShaderMaterial({
+        uniforms: { uTime: shared.uTime, uSeed: { value: i * 4.3 }, uA: { value: s.a },
+          uDen: { value: new THREE.Vector2(1, 1) }, uOut: { value: new THREE.Vector2() } },
+        vertexShader: mistVert, fragmentShader: mistFrag, transparent: true, depthWrite: false,
+      });
+      const mesh = new THREE.Mesh(g, m);
+      mesh.position.z = -s.z; mesh.renderOrder = s.order;
+      scene.add(mesh); disposables.push(g, m);
+      mists.push({ ...s, mesh, u: m.uniforms });
+    });
+
+    // bubbles: uneven bursts around each building, different for every one
+    {
+      const R2 = mulberry(11);
+      const bp = [], ba = [];
+      const bubble = (i, x, y, z, delay, size) => { bp.push(x, y, z); ba.push(i, delay, size, R2()); };
+      cards.forEach((c, i) => {
+        const [a0, a1] = c.b.bubbles, span = a1 - a0;
+        const wx = (px) => ((px - VP.x) * c.z) / F;
+        const bursts = 3 + Math.floor(R2() * 5);
+        for (let k = 0; k < bursts; k++) {
+          const x = wx(a0 - span * 0.4 + R2() * span * 1.8);
+          const y = R2() < 0.25 ? 0.6 + R2() * 2.2 : 0.05 + R2() * 0.2;     // now and then from a ledge or doorway
+          const z = -(c.z - 0.4) + (R2() - 0.5) * 0.6;
+          const at = Math.pow(R2(), 1.5) * 2.6;
+          if (R2() < 0.55) {
+            // a fizz of tiny ones
+            const n = 8 + Math.floor(R2() * 14), spread = 0.05 + R2() * 0.2;
+            for (let j = 0; j < n; j++) bubble(i, x + (R2() - 0.5) * spread, y + R2() * 0.1, z, at + R2() * (0.3 + R2() * 0.9), 0.016 + Math.pow(R2(), 2) * 0.03);
+          } else {
+            // a few big ones, small ones trailing
+            const nb = 1 + Math.floor(R2() * 3), ns = 2 + Math.floor(R2() * 5);
+            for (let j = 0; j < nb; j++) bubble(i, x + (R2() - 0.5) * 0.15, y, z, at + j * (0.15 + R2() * 0.35), 0.06 + R2() * 0.07);
+            for (let j = 0; j < ns; j++) bubble(i, x + (R2() - 0.5) * 0.25, y, z, at + 0.1 + R2() * 0.9, 0.015 + R2() * 0.03);
+          }
+        }
+        // the odd straggler, late
+        const lone = Math.floor(R2() * 4);
+        for (let j = 0; j < lone; j++) bubble(i, wx(a0 - span * 0.5 + R2() * span * 2), 0.05 + R2() * 1.5, -(c.z - 0.4), 1 + R2() * 3.5, 0.02 + Math.pow(R2(), 3) * 0.09);
+      });
+      const bg = new THREE.BufferGeometry();
+      bg.setAttribute('position', new THREE.Float32BufferAttribute(bp, 3));
+      bg.setAttribute('aBub', new THREE.Float32BufferAttribute(ba, 4));
+      const bm = new THREE.ShaderMaterial({
+        uniforms: { uTime: shared.uTime, uPx: shared.uPx, uStart: { value: cards.map(() => 1e9) } },
+        vertexShader: bubVert, fragmentShader: bubFrag, ...add,
+      });
+      bubbles = new THREE.Points(bg, bm); bubbles.frustumCulled = false; bubbles.renderOrder = 16;
+      scene.add(bubbles); disposables.push(bg, bm);
+    }
 
     // the hall's doorway has a halo too
     {
@@ -598,8 +739,31 @@ export function createCity(el, { urls, lite = false, assembled = false, onFrame,
       c.on = on;
       c.mat.uniforms.uOn.value = on;
       if (c.b.side < 0) sumL += on; else sumR += on;
+      c.age = age;
     }
     onL.value = sumL / 3; onR.value = sumR / 3;
+
+    // the water light brightens briefly on each side as a building there lands
+    let sl = 0, sr = 0;
+    for (const c of cards) {
+      const x = (c.age - EMERGE * 0.6) / 0.7, s = c.age < 0 ? 0 : Math.exp(-x * x) * 0.22;
+      if (c.b.side < 0) sl += s; else sr += s;
+    }
+    stirU.value.set(Math.min(sl, 0.3), Math.min(sr, 0.3));
+
+    // the mist on each side clears as its pair arrives
+    const clear = (c, lag) => smooth01((c.age - lag) / (EMERGE * 1.1));
+    for (const m of mists) {
+      for (const [k, side] of [[0, -1], [1, 1]]) {
+        const mine = cards.filter((c) => c.b.side === side && (m.row < 0 || cards.indexOf(c) >> 1 === m.row));
+        const p = mine.reduce((s, c) => s + clear(c, m.lag), 0) / mine.length;
+        m.u.uDen.value.setComponent(k, m.rest + (1 - m.rest) * (1 - p));
+        m.u.uOut.value.setComponent(k, p);
+      }
+    }
+    if (bubbles) cards.forEach((c, i) => {
+      bubbles.material.uniforms.uStart.value[i] = playAt == null ? 1e9 : playAt + c.b.at + EMERGE * 0.3;
+    });
   }
 
   function applyLevel() {
@@ -608,6 +772,9 @@ export function createCity(el, { urls, lite = false, assembled = false, onFrame,
     renderer.setPixelRatio(dpr);
     liteU.value = lite || L.fx < 2 ? 1 : 0;
     if (fish) fish.visible = L.fx >= 1;
+    // weaker devices: one sheet of mist, no bubbles
+    mists.forEach((m, i) => { m.mesh.visible = lite || L.fx >= 1 || i === 1; });
+    if (bubbles) bubbles.visible = lite ? level < levels.length - 1 : L.fx >= 1;
     el.dataset.q = level;   // which level it settled on (handy when testing a device)
     if (specks) specks.geometry.setDrawRange(0, L.fx === 0 ? Math.floor(specks.geometry.attributes.position.count * 0.5) : Infinity);
     resize();
