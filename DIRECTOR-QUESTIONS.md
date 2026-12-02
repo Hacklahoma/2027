@@ -12,7 +12,7 @@ Open questions for the Hacklahoma 2027 page, written down 2026-12-01. Mark each 
 2. ~~**Register and "Get event updates".**~~ **Decided 2026-12-01:** there's one action, Register, everywhere (hero, closing, and the nav once you're past the hero's button), all pointing at the Hacksy application (`src/links.js`). Still to confirm: is that the right link, and is the event published and reliably up?
 3. **Going live.** When should the new site replace the current "Hacklahoma 2027 will be held on…" page, and the preview password come off?
 4. **MLH.** Is Hacklahoma 2027 confirmed as an official MLH member event? The MLH badge in the top-right corner requires it.
-5. **FAQ facts for 2027.** The answers are from 2026: free, 18+, teams of up to 4, no travel reimbursement, new projects only, you can come and go. Do they all still hold? The Figma shows 4 questions and the page has 9: keep all 9?
+5. **FAQ facts for 2027.** The answers are from 2026: free, 18+, teams of up to 4, new projects only, you can come and go. Do they all still hold? The Figma shows 4 questions and the page has 9: keep all 9?
 6. ~~**AI-generated art.**~~ **Answered 2026-12-01:** approved, as long as it doesn't look AI-generated. The Figma's city image is likely from the internet, so the ending gets a new painting of our own in the hero's style (layered, so the buildings slide in from the sides; prompts in `explorations/art-prompts.md` section 2).
 
 ## Design decisions
@@ -20,8 +20,7 @@ Open questions for the Hacklahoma 2027 page, written down 2026-12-01. Mark each 
 7. **Hero figure.** The lead asked for it to be more gender-neutral and smaller. It's smaller now; a gender-neutral repaint was tried and not kept. Is the smaller original OK, or should we find a different figure?
 8. **Wording that differs from the Figma.** Which version should we keep?
    - Hero top line: page "February 6–7, 2027 / University of Oklahoma", Figma "University of Oklahoma / Norman, OK".
-   - Hero bottom-left corner: page "01 / Where worlds meet", Figma "01 / A new adventure".
-   - Footer tagline: page "Where worlds meet.", Figma "A little spark. An ocean of possibility."
+   - (The hero's bottom-left corner and the footer tagline are settled: both removed, since "Where worlds meet" will be part of the theme statement.)
 9. **Opening animation.** The "spark into moon" intro (with the bee) is finished but switched off. Use it or drop it?
 10. **Sky style.** Keep the current cool constellations, or switch to the gold "gilded" version that was explored?
 11. **The ending.** Is the living underwater city right (slow camera drift, water light, lanterns, fish beyond the glass), or would they prefer something calmer?

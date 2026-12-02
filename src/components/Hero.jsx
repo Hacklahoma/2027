@@ -110,17 +110,13 @@ export default function Hero({ onReady }) {
             <span className="face">Hacklahoma</span>
           </span>
         </h1>
-        <p className="sub rise" style={{ '--d': '2s' }}>
-          Let your curiosity set sail. A student hackathon for big ideas, new connections, and the things you
-          haven't imagined yet.
-        </p>
+        <p className="sub rise" style={{ '--d': '2s' }}>Oklahoma’s largest 24-hour hackathon</p>
         <a className="cta rise" style={{ '--d': '2.4s' }} href={REGISTER_URL}>
           Register <ArrowUpRight size={12} />
         </a>
         <p className="fine rise" style={{ '--d': '2.75s' }}>First-time hackers. Seasoned makers. Everyone aboard.</p>
       </div>
 
-      <p className="corner l rise" style={{ '--d': '3.2s' }}>01 / Where worlds meet</p>
       <a className="corner r rise" style={{ '--d': '3.4s' }} href="#about">
         Scroll to explore <i aria-hidden="true" />
       </a>

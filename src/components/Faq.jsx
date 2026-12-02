@@ -12,7 +12,7 @@ const QA = [
   ['Who can attend?', 'Students who are 18 or older. If you’re curious and ready to build, you belong here.'],
   ['Can I work on something I’ve already started?', 'Projects should be new, built from scratch during the event. Bring ideas, sketches, and inspiration, just not finished code.'],
   ['Can I leave and come back?', 'Yes. You’re welcome to come and go during the event.'],
-  ['Do you reimburse travel?', 'We aren’t able to offer travel reimbursement.'],
+  ['Do you reimburse travel?', <>Yes! Our team is finalizing the details, if you have questions please email <a href="mailto:hacklahoma@ou.edu">hacklahoma@ou.edu</a>.</>],
 ];
 
 function Item({ q, a, open, onToggle, i }) {
