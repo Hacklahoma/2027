@@ -17,15 +17,15 @@
 // Framework-free. createCity(el, opts) → { ready, play(), setActive(bool), view, level, dispose() }.
 import * as THREE from 'three';
 import { noise1 } from './boat.js';
-import { CITY_IMG, cityFrame } from './cityFrame.js';
+import { CITY_CAM, CITY_IMG, cityFrame } from './cityFrame.js';
 import { gpuName, noteGpu, softwareGpu } from './gpu.js';
 import LAYERS from '../assets/city2/city-layers.json';
 
 // ── where the painting was painted from (measured on it, in its 1536×1024 pixels) ──
 const IMG = CITY_IMG;
-const VP = { x: 795, y: 740 };        // vanishing point: the hall's doorway, where the curbs meet
-const F = 900;                        // focal length in painting pixels
-const EYE = 1.6;                      // eye height above the avenue, metres
+const VP = CITY_CAM.vp;              // vanishing point: the hall's doorway, where the curbs meet
+const F = CITY_CAM.f;                 // focal length in painting pixels
+const EYE = CITY_CAM.eye;             // eye height above the avenue, metres
 const WALL = 9.0;                     // the tunnel's glass walls, either side of the centre line
 const SPRING = 6.5, CROWN = 14.3;     // the walls turn into the vault at 6.5 m; its crown is at 14.3 m
 const FAR = 120;                      // the hall at the end
@@ -462,7 +462,7 @@ const warmUp = (age) => {
  * Nothing moves until play() is called (the page calls it once the section is well in view); before
  * that the avenue stands empty. opts.assembled: start with the city already built (no build-in).
  */
-export function createCity(el, { urls, lite = false, assembled = false, onFrame, onGiveUp } = {}) {
+export function createCity(el, { urls, lite = false, assembled = false, onFrame, onGiveUp, banners: bannerList, bannerMode = 'float', onBanners, onCamera } = {}) {
   // No real graphics chip (software rendering): don't start at all, keep the still.
   if (softwareGpu()) throw new Error(`software rendering (${gpuName()})`);
   const renderer = new THREE.WebGLRenderer({ antialias: false, alpha: false, powerPreference: 'default' });
@@ -496,7 +496,7 @@ export function createCity(el, { urls, lite = false, assembled = false, onFrame,
   const stirU = { value: new THREE.Vector2() };
   const textures = [], disposables = [];
   const cards = [];
-  let schools = null, specks = null, fish = null, bubbles = null;
+  let schools = null, specks = null, fish = null, bubbles = null, banners = null;
   const mists = [];
   let dead = false;
 
@@ -722,6 +722,19 @@ export function createCity(el, { urls, lite = false, assembled = false, onFrame,
     }
     placeCards(assembled ? 1e6 : -1);
     resize();
+
+    // the sponsors' banners, unrolling from the vault once the city is built (scene/cityBanners.js)
+    if (bannerList?.length) {
+      const vaultY = (x) => SPRING + (CROWN - SPRING) * Math.sqrt(Math.max(0, 1 - (x / WALL) ** 2));
+      // drawn after any mist in front of them (the sponsors stay clear), still behind nearer buildings
+      const orderAt = (z) => {
+        const next = Math.min(99, ...cards.filter((c) => c.z < z).map((c) => c.mesh.renderOrder));
+        const before = [...cards.map((c) => c.mesh.renderOrder), ...mists.map((m) => m.order)].filter((o) => o < next);
+        return Math.max(0, ...before) + 0.05;
+      };
+      import('./cityBanners.js').then(({ hangBanners }) => hangBanners(scene, { mode: bannerMode, uPx: shared.uPx, list: lite ? bannerList.map((b) => ({ ...b, x: b.x * (b.z < 16 ? 0.82 : 0.68) })) : bannerList, vaultY, orderAt, uTime: shared.uTime }))
+        .then((b) => { if (dead) b.dispose(); else { banners = b; disposables.push(b); } });
+    }
   }
 
   // ── the build-in ──
@@ -860,6 +873,7 @@ export function createCity(el, { urls, lite = false, assembled = false, onFrame,
     );
 
     placeCards(t);
+    banners?.update(playAt == null ? -1 : t - playAt);
     for (const c of cards) {
       const f = 0.8 + 0.2 * noise1(t * 5.5 + c.phase) * (0.6 + 0.4 * noise1(t * 1.7 + c.phase * 0.3)) * 1.6;
       c.mat.uniforms.uFlick.value = f;
@@ -873,6 +887,9 @@ export function createCity(el, { urls, lite = false, assembled = false, onFrame,
     });
 
     renderer.render(scene, camera);
+    if (banners && onBanners) onBanners(banners.rects(camera, el.clientWidth, el.clientHeight));
+    // for things the page lays over the scene (the sponsors' logos): where the camera is, how far into the build-in
+    onCamera?.(camera.position, playAt == null ? -1 : t - playAt, t);
     if (drawn === 0) mark('first');
     if (++drawn === 2) firstFrame();
   }

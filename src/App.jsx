@@ -5,7 +5,6 @@ import Spirit from './components/Spirit.jsx';
 import Journey from './components/Journey.jsx';
 import Faq from './components/Faq.jsx';
 import Closing from './components/Closing.jsx';
-import Sponsors from './components/Sponsors.jsx';
 import Footer from './components/Footer.jsx';
 import { observeReveals } from './motion/scroll.js';
 
@@ -29,7 +28,6 @@ export default function App() {
           <Journey />
           <Faq />
           <Closing />
-          <Sponsors />
           <Footer />
         </div>
       </main>
