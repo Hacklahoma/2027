@@ -72,7 +72,12 @@ def trace(src, boxes):
     yy, xx = np.mgrid[0:H, 0:W]
     out &= yy <= VP[1] + np.abs(xx - VP[0]) * FOOT + 18
     k = cv2.morphologyEx(out.astype(np.uint8), cv2.MORPH_CLOSE, np.ones((5, 5), np.uint8))
-    return k
+    # solid inside its outline: the tracing can read lantern glass or a window pane as a hole in the
+    # building, and none of these buildings has a real opening you could see through
+    pad = cv2.copyMakeBorder(k * 255, 1, 1, 1, 1, cv2.BORDER_CONSTANT, 0)
+    ff = np.zeros((H + 4, W + 4), np.uint8)
+    cv2.floodFill(pad, ff, (0, 0), 128)
+    return (pad[1:-1, 1:-1] != 128).astype(np.uint8)
 
 def soft(mask):
     a = cv2.GaussianBlur(mask.astype(np.float32), (0, 0), 0.9)
@@ -85,11 +90,21 @@ hall = cv2.GaussianBlur(hall, (0, 0), 6)[..., None]
 base = f32['edit-c'] * (1 - hall) + f32['edit-b'] * hall
 base = back_left(base)
 
+# things that hang off a building past its wall, which the outline tracing stops short of (painter's pixels):
+# they're part of that building, so they come in with it
+EXTRA = {
+    'near-left': [[(222, 452), (292, 466), (302, 498), (302, 550), (272, 578), (258, 600), (240, 578), (205, 550), (205, 498)]],   # its big lantern
+    'near-right': [[(1276, 510), (1364, 510), (1364, 568), (1338, 568), (1338, 612), (1320, 642), (1298, 642), (1278, 612), (1272, 580)]],   # its lantern and bracket (the glass read as a hole)
+}
+
 layers = {}
 stack = base.copy()
 for name in ('far-left', 'far-right', 'mid-left', 'mid-right', 'near-left', 'near-right'):
     src, boxes = BUILDINGS[name]
-    a = soft(trace(src, boxes))
+    k = trace(src, boxes)
+    for poly in EXTRA.get(name, []):
+        cv2.fillPoly(k, [np.array(poly, np.int32)], 1)
+    a = soft(k)
     layers[name] = [f32[src].copy(), a]
     stack = f32[src] * a[..., None] + stack * (1 - a[..., None])
     print(name, 'traced', int((a > 0.5).sum()), 'px')
