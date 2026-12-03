@@ -8,15 +8,18 @@
 // (The page shows logos in white, the usual version on a dark background. If a sponsor sends a white or
 // "reversed" logo file, use it as is.)
 //   ratio: the logo's width ÷ height · url: optional, where the logo links
+//   size: optional, to even out a logo that looks heavier or lighter than the rest (1 = as is)
 // Until a logo file arrives, the sponsor's name shows instead.
 import boeingLogo from './assets/sponsors/boeing.webp';
 import cocaColaLogo from './assets/sponsors/coca-cola.webp';
+import aliasLogo from './assets/sponsors/alias.webp';
 
 // Confirmed as of 2026-12-01. Boeing's and Coca-Cola's logos and links come from the 2026 site
-// (2026.hacklahoma.org), trimmed. TODO: Alias Cybersecurity's logo file and link.
+// (2026.hacklahoma.org), trimmed. Alias Cybersecurity's logo came from the team (2026-12-03), background
+// cut out; TODO: its link.
 export const SPONSORS = [
   { name: 'Boeing', tier: 'silver', src: boeingLogo, ratio: 4.37, url: 'https://www.boeing.com/' },
-  { name: 'Alias Cybersecurity', tier: 'silver', ratio: 3 },
+  { name: 'Alias Cybersecurity', tier: 'silver', src: aliasLogo, ratio: 1.61, size: 0.8 },   // solid and squarish: reads heavier at the same area
   { name: 'Coca-Cola', tier: 'bronze', src: cocaColaLogo, ratio: 3.05, url: 'https://www.coca-cola.com/' },
 ];
 export const TIER_ORDER = { gold: 0, silver: 1, bronze: 2 };
@@ -32,6 +35,9 @@ const LOGO_SLOTS = [
 ];
 // smaller tiers float a little smaller
 const LOGO_SCALE = { gold: 1.15, silver: 1, bronze: 0.9 };
+// a squarer logo (narrower than 3:1) at the slot's full width would stand far taller than the others, so it
+// shrinks to about the area a 3:1 logo covers; wider logos keep the slot's width
+const fit = (ratio = 3) => Math.min(1, Math.sqrt(ratio / 3));
 
 /** The logos, in the order they float: each sponsor with where it floats and when it arrives. */
 export function logoLayout() {
@@ -40,7 +46,7 @@ export function logoLayout() {
     .slice(0, LOGO_SLOTS.length)
     .map((s, i) => {
       const [x, y, z, w, inAt] = LOGO_SLOTS[i];
-      return { ...s, x, y, z, w: w * LOGO_SCALE[s.tier], inAt };
+      return { ...s, x, y, z, w: w * LOGO_SCALE[s.tier] * fit(s.ratio) * (s.size || 1), inAt };
     });
 }
 
