@@ -370,6 +370,7 @@ export function mountWater(el, ui, opts = {}) {
   const ro = new ResizeObserver(resize); ro.observe(el); resize();
   // lower the sharpness or the glow size while running (heroScene steps down on a slow laptop)
   api.setQuality = (q) => {
+    if (q.reflect && q.reflect !== Q.reflect) water.getRenderTarget().setSize(q.reflect, q.reflect);
     Object.assign(Q, q);
     renderer.setPixelRatio(Math.min(devicePixelRatio, Q.dpr));
     composer.setPixelRatio(renderer.getPixelRatio());

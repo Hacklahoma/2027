@@ -7,15 +7,16 @@ import { addSky } from './sky.js';
 
 const FIG = { x: -0.95, z: 1.35 };
 
-// How much work the scene does per frame. Phones get their own tier: full sharpness (2x), with the
-// cost taken out of things that don't show at that size (a half-size glow, no film grain, a smaller
-// reflection, no MSAA). Add ?q=low|phone|high to the address to force one, e.g. to compare on a phone.
+// How much work the scene does per frame. Phones get their own tier: 1.5x sharpness (2x drew every
+// screen pixel and left mid-range phones stuck at 30-40 fps; at phone size 1.5x is hard to tell apart),
+// with the cost taken out of things that don't show at that size (a half-size glow, no film grain, a
+// smaller reflection, no MSAA). Both phone and desktop step down further if frames run slow. Add ?q=low|phone|high to the address to force one, e.g. to compare on a phone.
 const TIERS = {
   // no MSAA anywhere: the scene is drawn into the post-processing buffers, so the canvas's own MSAA only
   // ever smoothed the final full-screen copy, which has no edges (all cost, no visible change)
   high: { dpr: 1.5, reflect: 1024, bloomScale: 1, grain: 1, antialias: false },
-  phone: { dpr: 2, reflect: 512, bloomScale: 0.5, grain: 0, antialias: false },
-  low: { dpr: 1.25, reflect: 512, bloomScale: 0.5, grain: 0, antialias: false },
+  phone: { dpr: 1.5, reflect: 512, bloomScale: 0.5, grain: 0, antialias: false },
+  low: { dpr: 1.25, reflect: 256, bloomScale: 0.5, grain: 0, antialias: false },
 };
 
 // The painting was made at eye level, so the camera only moves sideways and back.
@@ -147,8 +148,11 @@ export function createHeroScene(el, { reduce = false, personUrl, intro = false, 
   // A slower laptop: watch the first 20s after the reveal (the boats lighting, the sky drawing on) and if
   // it runs under ~45 fps, step down: a bit less sharp with a half-size glow, then plain 1x sharpness.
   // A fast machine never changes; at most two steps, never back up. Not when a tier is forced with ?q.
-  if (tier === 'high' && !params.get('q')) {
-    const STEPS = [{ dpr: 1.25, bloomScale: 0.5 }, { dpr: 1 }];
+  // Phones step down the same way: less sharp with a quarter-size reflection, then plain 1x.
+  if (!params.get('q')) {
+    const STEPS = tier === 'phone'
+      ? [{ dpr: 1.25, reflect: 256 }, { dpr: 1, reflect: 256, bloomScale: 0.35 }]
+      : [{ dpr: 1.25, bloomScale: 0.5 }, { dpr: 1, reflect: 512 }];
     let step = 0, sum = 0, n = 0, settle = 0, last = 0;
     const watch = () => {
       const now = performance.now(), dt = now - last;
@@ -188,7 +192,7 @@ export function createHeroScene(el, { reduce = false, personUrl, intro = false, 
       if (sum < 2000) return;
       const avg = sum / n;
       sum = n = 0;
-      if (avg > 40 && (tier !== 'high' || (marks.steps || 0) >= 2)) fire();
+      if (avg > 40 && (marks.steps || 0) >= 2) fire();
     };
     const fire = () => { api.tickers.splice(api.tickers.indexOf(giveUp), 1); tooSlow(); };
     ready.then(() => { last = performance.now(); from = last + 1500; api.tickers.push(giveUp); });

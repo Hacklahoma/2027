@@ -115,17 +115,16 @@ a { color: inherit; }
   background: linear-gradient(180deg, #fcf7f5 10%, #d3d2c5 95%);
   -webkit-background-clip: text; background-clip: text; color: transparent;
 }
+/* desktop (mouse/trackpad): two blurred copies of the word, breathing. will-change keeps each on its own
+   GPU layer, so the loop only fades and scales an already-blurred layer instead of re-blurring the title. */
 .hero h1 .halo {
   position: absolute; inset: 0; color: rgb(218, 219, 213); pointer-events: none;
-  filter: blur(25px); opacity: 0.77; animation: moon-breathe 7s ease-in-out infinite;
+  filter: blur(25px); opacity: 0.77; animation: moon-breathe 7s ease-in-out infinite; will-change: transform, opacity;
 }
 .hero h1 .halo.wide { filter: blur(84px); opacity: 0.49; animation-delay: -3s; }
 @keyframes moon-breathe { 0%, 100% { transform: scale(1); opacity: 0.7; } 50% { transform: scale(1.015); opacity: 0.98; } }
 @media (prefers-reduced-motion: reduce) { .hero h1 .halo { animation: none; } }
-/* touch screens: no blur filters at all. Two blurred copies of the word (25px and 84px, so ~250 device
-   pixels at a phone's 3x) have to be re-blurred every frame while the title fades in, which froze iPhones
-   at ~1 fps right as the lines below it were fading. The same moonlight, as a soft gradient behind the
-   word instead: nothing to blur, so redrawing it is cheap. */
+/* touch screens: no blur filters (they froze iPhones at ~1 fps). The same moonlight as a soft gradient. */
 @media (hover: none) {
   .hero h1 .halo { display: none; }
   .hero h1 .moon::before {
@@ -137,6 +136,7 @@ a { color: inherit; }
   }
 }
 @keyframes moon-breathe-soft { 0%, 100% { opacity: 0.7; } 50% { opacity: 0.98; } }
+@media (prefers-reduced-motion: reduce) { .hero h1 .moon::before { animation: none; } }
 .sub { margin: 0 auto; max-width: 31em; font-size: clamp(14.5px, 1.25vw, 16.5px); color: rgba(246, 236, 217, 0.82); text-wrap: balance; }
 .cta {
   margin-top: 30px; display: inline-flex; align-items: center; gap: 10px; padding: 15px 28px; border-radius: 3px;
@@ -181,9 +181,9 @@ a { color: inherit; }
 }
 
 /* ── load sequence: each line arrives in turn once the night fades ── */
-.rise { opacity: 0; transform: translateY(14px); filter: blur(6px); transition: opacity 1.4s ease, transform 1.6s cubic-bezier(0.2, 0.7, 0.2, 1), filter 1.4s ease; }
-.ready .rise { opacity: 1; transform: none; filter: none; transition-delay: var(--d, 0s); }
-.hero h1.rise { transform: translateY(18px); letter-spacing: 0.04em; transition-property: opacity, transform, filter, letter-spacing; transition-duration: 1.6s, 2s, 1.6s, 2.6s; }
+.rise { opacity: 0; transform: translateY(14px); transition: opacity 1.4s ease, transform 1.6s cubic-bezier(0.2, 0.7, 0.2, 1); }
+.ready .rise { opacity: 1; transform: none; transition-delay: var(--d, 0s); }
+.hero h1.rise { transform: translateY(18px); letter-spacing: 0.04em; transition-property: opacity, transform, letter-spacing; transition-duration: 1.6s, 2s, 2.6s; }
 .ready .hero h1.rise { letter-spacing: -0.012em; }
 /* touch screens: the load sequence without blur filters or animated letter-spacing (both are costly
    to animate on a phone while the 3D scene is starting); lines still fade and rise in turn */
