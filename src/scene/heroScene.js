@@ -10,7 +10,8 @@ const FIG = { x: -0.95, z: 1.35 };
 // How much work the scene does per frame. Phones get their own tier: 1.5x sharpness (2x drew every
 // screen pixel and left mid-range phones stuck at 30-40 fps; at phone size 1.5x is hard to tell apart),
 // with the cost taken out of things that don't show at that size (a half-size glow, no film grain, a
-// smaller reflection, no MSAA). Both phone and desktop step down further if frames run slow. Add ?q=low|phone|high to the address to force one, e.g. to compare on a phone.
+// smaller reflection, no MSAA). Both phone and desktop step down further if frames run slow.
+// Add ?q=low|phone|high to the address to force one, e.g. to compare on a phone.
 const TIERS = {
   // no MSAA anywhere: the scene is drawn into the post-processing buffers, so the canvas's own MSAA only
   // ever smoothed the final full-screen copy, which has no edges (all cost, no visible change)
@@ -169,7 +170,8 @@ export function createHeroScene(el, { reduce = false, personUrl, intro = false, 
       settle = 20;
       if (step >= STEPS.length) stop();
     };
-    const stop = () => { const i = api.tickers.indexOf(watch); if (i >= 0) api.tickers.splice(i, 1); };
+    // once stepping is over (both steps taken, or the 20s window has passed), the give-up below may act
+    const stop = () => { const i = api.tickers.indexOf(watch); if (i >= 0) api.tickers.splice(i, 1); marks.stepsDone = true; };
     ready.then(() => {
       last = performance.now();
       api.tickers.push(watch);
@@ -177,8 +179,8 @@ export function createHeroScene(el, { reduce = false, personUrl, intro = false, 
     });
   }
 
-  // Too slow even so: under ~25 fps once the step-downs above have had their chance (phones and forced
-  // tiers have none), or three frames in a row over a quarter of a second. Watched while the hero is on
+  // Too slow even so: under ~25 fps once the step-downs above have had their chance (forced tiers have
+  // none), or three frames in a row over a quarter of a second. Watched while the hero is on
   // screen (the loop stops drawing when it isn't); the page swaps in a still image.
   if (onTooSlow && !params.get('q')) {
     let sum = 0, n = 0, long = 0, last = 0, from = 0;
@@ -192,7 +194,7 @@ export function createHeroScene(el, { reduce = false, personUrl, intro = false, 
       if (sum < 2000) return;
       const avg = sum / n;
       sum = n = 0;
-      if (avg > 40 && (marks.steps || 0) >= 2) fire();
+      if (avg > 40 && ((marks.steps || 0) >= 2 || marks.stepsDone)) fire();
     };
     const fire = () => { api.tickers.splice(api.tickers.indexOf(giveUp), 1); tooSlow(); };
     ready.then(() => { last = performance.now(); from = last + 1500; api.tickers.push(giveUp); });

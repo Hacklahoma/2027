@@ -368,7 +368,7 @@ export function mountWater(el, ui, opts = {}) {
     grade.uniforms.uAspect.value = r.width / r.height;
   }
   const ro = new ResizeObserver(resize); ro.observe(el); resize();
-  // lower the sharpness or the glow size while running (heroScene steps down on a slow laptop)
+  // lower the sharpness, glow or reflection size while running (heroScene steps down on a slow device)
   api.setQuality = (q) => {
     if (q.reflect && q.reflect !== Q.reflect) water.getRenderTarget().setSize(q.reflect, q.reflect);
     Object.assign(Q, q);

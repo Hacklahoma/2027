@@ -116,7 +116,7 @@ a { color: inherit; }
   -webkit-background-clip: text; background-clip: text; color: transparent;
 }
 /* desktop (mouse/trackpad): two blurred copies of the word, breathing. will-change keeps each on its own
-   GPU layer, so the loop only fades and scales an already-blurred layer instead of re-blurring the title. */
+   GPU layer, so the loop is drawn by the graphics chip without repainting the title on the main thread. */
 .hero h1 .halo {
   position: absolute; inset: 0; color: rgb(218, 219, 213); pointer-events: none;
   filter: blur(25px); opacity: 0.77; animation: moon-breathe 7s ease-in-out infinite; will-change: transform, opacity;
