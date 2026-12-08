@@ -4,6 +4,7 @@ import { mountWater } from './water.js';
 import { addPaintedPerson } from './painted.js';
 import * as THREE from 'three';
 import { addSky } from './sky.js';
+import { FIG_STYLES } from './figureStudy.js';
 
 const FIG = { x: -0.95, z: 1.35 };
 
@@ -48,19 +49,25 @@ export function createHeroScene(el, { reduce = false, personUrl, intro = false, 
   const lite = portrait || (matchMedia('(pointer: coarse)').matches && Math.min(innerWidth, innerHeight) < 600);
   const params = new URLSearchParams(location.search);
   const tier = TIERS[params.get('q')] ? params.get('q') : lite ? 'phone' : 'high';
+  // How the person meets the water (figureStudy.js): in the wooden rowboat. ?fig=soft|lantern shows the
+  // other studies, ?fig=water the earlier straight cut into the water.
+  const fig = params.get('fig') === 'water' ? null : FIG_STYLES.includes(params.get('fig')) ? params.get('fig') : 'boat';
+  const inBoat = fig === 'boat' || fig === 'lantern';
   const api = mountWater(el, ui, {
     count: 18, boatScale: 0.55, spread: 0.85, lightScale: 0.42, drift: reduce ? 0 : 1,
-    exclude: [{ x: FIG.x, z: FIG.z, r: 0.55 }, { x: 0.2, z: 3.6, r: 1.9 }],
+    // (a rowboat needs the paper boats kept clear of its whole length, which runs off to the right, and of
+    // the water just behind its bow, where a paper boat would look as if it sat on it)
+    exclude: [{ x: FIG.x, z: FIG.z, r: 0.55 }, { x: 0.2, z: 3.6, r: 1.9 }, ...(inBoat ? [{ x: FIG.x + 0.6, z: FIG.z - 0.45, r: 1.0 }, { x: FIG.x + 1.2, z: FIG.z - 1.5, r: 0.7 }] : [])],
     views: Object.fromEntries(Object.entries(VIEWS).map(([k, v]) => [k, { pos: v.pos, target: v.target }])),
     view: pickView(),
-    quality: TIERS[tier],
+    quality: { ...TIERS[tier], msaa: inBoat ? 4 : 0 },   // the boat's long rails need smooth edges
   });
   api.marks = { scene: performance.now() };   // when each startup step finished (shown by ?fps)
   if (params.has('fps')) fpsMeter(api, tier);
   ui.setMode('smooth');
   ui.setPaint(false);   // the sky's hairlines need a crisp image; the painting carries the painterly feel
 
-  const person = addPaintedPerson(api, { url: personUrl, x: FIG.x, z: FIG.z, height: 0.86 });
+  const person = addPaintedPerson(api, { url: personUrl, x: FIG.x, z: FIG.z, height: 0.86, style: fig });
   // the sky moves on its own (independent of everything in front of it); lines clear around the headline
   const sky = addSky(api, {
     // instant on phones: drawing the sky on re-uploads two 3000×1200 canvases ~30 times a second for 13s
@@ -151,9 +158,10 @@ export function createHeroScene(el, { reduce = false, personUrl, intro = false, 
   // A fast machine never changes; at most two steps, never back up. Not when a tier is forced with ?q.
   // Phones step down the same way: less sharp with a quarter-size reflection, then plain 1x.
   if (!params.get('q')) {
+    // (the last step also lightens the edge smoothing the rowboat asks for: off on phones, halved on laptops)
     const STEPS = tier === 'phone'
-      ? [{ dpr: 1.25, reflect: 256 }, { dpr: 1, reflect: 256, bloomScale: 0.35 }]
-      : [{ dpr: 1.25, bloomScale: 0.5 }, { dpr: 1, reflect: 512 }];
+      ? [{ dpr: 1.25, reflect: 256 }, { dpr: 1, reflect: 256, bloomScale: 0.35, msaa: 0 }]
+      : [{ dpr: 1.25, bloomScale: 0.5 }, { dpr: 1, reflect: 512, msaa: inBoat ? 2 : 0 }];
     let step = 0, sum = 0, n = 0, settle = 0, last = 0;
     const watch = () => {
       const now = performance.now(), dt = now - last;

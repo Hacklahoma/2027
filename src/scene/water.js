@@ -220,7 +220,7 @@ export function mountWater(el, ui, opts = {}) {
   // opts.quality: how much work each frame does (heroScene.js picks a tier; desktop gets these defaults).
   //   dpr: the highest pixel ratio to render at · reflect: the water reflection's size · bloomScale: the
   //   glow's working size (a blur, so half size looks nearly the same at a quarter of the cost) ·
-  //   grain: film grain on/off · antialias: MSAA on the screen buffer
+  //   grain: film grain on/off · antialias: MSAA on the screen buffer · msaa: samples in the scene buffer (0 = off)
   const Q = { dpr: 1.5, reflect: 1024, bloomScale: 1, grain: 1, antialias: true, ...(opts.quality || {}) };
   const renderer = new THREE.WebGLRenderer({ antialias: Q.antialias });
   noteGpu(renderer.getContext());   // remembered for the closing scene (src/scene/gpu.js)
@@ -309,7 +309,10 @@ export function mountWater(el, ui, opts = {}) {
   }
 
   // ── post ──
-  const composer = new EffectComposer(renderer);
+  // Q.msaa: smooth the edges of everything drawn (a multisampled scene buffer); 0 = off
+  const composer = Q.msaa
+    ? new EffectComposer(renderer, new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType, samples: Q.msaa }))
+    : new EffectComposer(renderer);
   composer.addPass(new RenderPass(scene, camera));
   const kuwa = new ShaderPass(KuwaharaShader); composer.addPass(kuwa);
   const bloom = new UnrealBloomPass(new THREE.Vector2(512, 512), 0.7, 0.6, 0.6); composer.addPass(bloom);
@@ -371,6 +374,10 @@ export function mountWater(el, ui, opts = {}) {
   // lower the sharpness, glow or reflection size while running (heroScene steps down on a slow device)
   api.setQuality = (q) => {
     if (q.reflect && q.reflect !== Q.reflect) water.getRenderTarget().setSize(q.reflect, q.reflect);
+    // fewer edge samples: the scene buffers are rebuilt with the new count the next time they're drawn to
+    if (q.msaa !== undefined && q.msaa !== Q.msaa && Q.msaa) {
+      for (const rt of [composer.renderTarget1, composer.renderTarget2]) { rt.samples = q.msaa; rt.dispose(); }
+    }
     Object.assign(Q, q);
     renderer.setPixelRatio(Math.min(devicePixelRatio, Q.dpr));
     composer.setPixelRatio(renderer.getPixelRatio());
