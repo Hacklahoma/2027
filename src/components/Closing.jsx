@@ -7,7 +7,7 @@ import { cityFrame, cityPoint, CITY_IMG } from '../scene/cityFrame.js';
 import { reduceMotion } from '../motion/scroll.js';
 import { probeGpu } from '../scene/gpu.js';
 import { REGISTER_URL } from '../links.js';
-import { bannerLayout, logoLayout } from '../sponsors.js';
+import { bannerLayout, logoLayout, logoSpan, LOGO_Z, TIER_LABEL } from '../sponsors.js';
 import { Lines } from './Lines.jsx';
 import { ArrowUpRight } from './ArrowUpRight.jsx';
 
@@ -46,6 +46,7 @@ const study = typeof location !== 'undefined' ? new URLSearchParams(location.sea
 const bannerMode = study === 'hang' || study === 'float' ? study : null;
 const banners = bannerMode ? bannerLayout(bannerMode) : [];
 const logos = bannerMode ? [] : logoLayout();
+const span = logos.length ? logoSpan(logos) : 0;   // the widest row, metres
 
 const FADE = 1.1;   // seconds a logo takes to fade in
 const clamp01 = (x) => Math.min(1, Math.max(0, x));
@@ -75,11 +76,10 @@ export default function Closing() {
     const sizes = logoEls.map(() => 0);
     const placeLogos = (camera, age) => {
       const W = box.clientWidth || 1, H = box.clientHeight || 1;
-      // phones show a narrow slice of the city: the logos come in a little there
-      const small = W < 560, k = small ? 1.05 : 1;
+      // a narrow screen (a phone) shows a narrow slice of the city: the rows shrink to fit across it
+      const k = Math.min(1, (0.88 * W) / (span * cityPoint(0, 0, LOGO_Z, W, H).m));
       logoEls.forEach((el, i) => {
-        // (and the one over the middle sits a little higher, clear of the two beside it)
-        const L = logos[i], P = cityPoint(L.x * (small ? 0.88 : 1), L.y + (small && L.x === 0 ? 0.7 : 0), L.z, W, H, camera);
+        const L = logos[i], P = cityPoint(L.x * k, L.y, L.z, W, H, camera);
         const w = Math.round(L.w * k * P.m), h = Math.round(w / (L.ratio || 3));
         if (w !== sizes[i]) { sizes[i] = w; el.style.width = `${w}px`; el.style.height = `${h}px`; el.style.setProperty('--h', `${h}px`); }
         const a = age === Infinity ? 1 : clamp01((age - L.inAt) / FADE);
@@ -180,12 +180,12 @@ export default function Closing() {
       {logos.length > 0 && (
         <ul className="sky-logos" ref={logosRef} aria-label="Our 2027 sponsors">
           {logos.map((s) => {
-            const label = `${s.name} (${s.tier} sponsor)`;
+            const label = `${s.name} (${TIER_LABEL[s.tier]})`;
             const mark = s.src
               ? <img src={s.src} alt={s.url ? '' : label} decoding="async" />
               : <span className="name">{s.name.split(' ')[0]}<small>{s.name.split(' ').slice(1).join(' ')}</small></span>;
             return (
-              <li key={s.name} className={`sky-logo ${s.tier}`}>
+              <li key={s.name} className={`sky-logo ${s.tier}`} style={{ '--glow': s.glow ?? 0.5 }}>
                 {s.url
                   ? <a href={s.url} target="_blank" rel="noopener" aria-label={label}>{mark}</a>
                   : <span role={s.src ? undefined : 'img'} aria-label={s.src ? undefined : label}>{mark}</span>}
