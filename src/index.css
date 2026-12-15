@@ -362,7 +362,7 @@ a { color: inherit; }
 .sky-logo > a, .sky-logo > span { position: absolute; inset: 0; display: block; pointer-events: auto; }
 .sky-logo::before {
   content: ''; position: absolute; inset: -70% -22%; pointer-events: none;
-  background: radial-gradient(closest-side, rgba(255, 238, 212, calc(var(--glow, 0.5) * 0.3)), rgba(255, 226, 186, calc(var(--glow, 0.5) * 0.13)) 55%, rgba(255, 220, 170, 0));
+  background: radial-gradient(closest-side, rgba(255, 238, 212, calc(var(--glow, 0.5) * 0.42)), rgba(255, 226, 186, calc(var(--glow, 0.5) * 0.19)) 55%, rgba(255, 220, 170, 0));
 }
 .sky-logo > a, .sky-logo > span { z-index: 1; }
 .sky-logo > a:focus-visible { outline: 1px solid rgba(255, 255, 255, 0.7); outline-offset: 8px; border-radius: 2px; }
