@@ -19,8 +19,9 @@ import americanFidelityLogo from './assets/sponsors/american-fidelity.svg';
 import cocaColaLogo from './assets/sponsors/coca-cola-red.webp';
 import williamsLogo from './assets/sponsors/williams-color.svg';
 import mlhLogo from './assets/sponsors/mlh-color.svg';
+import lovesLogo from './assets/sponsors/loves.svg';
 
-// As confirmed by the sponsorship team (2026-12-15), in their order, in each company's own colours
+// As confirmed by the sponsorship team (2026-12-15; Love's and OU Fab Lab added 2026-12-19), in their order, in each company's own colours
 // (2026-12-15). From each company's website: Virtualitics (white, as on its own dark site), Boeing (its
 // vector logo in Boeing blue #0033A1), American Fidelity (its version for dark backgrounds), MLH (its
 // official brand assets). Coca-Cola: the 2026 site's trimmed script in Coca-Cola red (#F40000, from its own
@@ -32,9 +33,12 @@ export const SPONSORS = [
   { name: 'Boeing', tier: 'silver', src: boeingLogo, ratio: 4.36, glow: 0.85, url: 'https://www.boeing.com/' },
   { name: 'Alias Cybersecurity', tier: 'silver', src: aliasLogo, ratio: 1.61, size: 0.72, glow: 0.85, url: 'https://aliascybersecurity.com/' },   // solid and squarish: reads heavier at the same area
   { name: 'American Fidelity', tier: 'silver', src: americanFidelityLogo, ratio: 6.12, size: 1.12, glow: 0.3, url: 'https://americanfidelity.com/' },   // its tagline makes the wordmark read small
+  { name: "Love's", tier: 'silver', src: lovesLogo, ratio: 4.34, size: 0.82, glow: 0.85, url: 'https://www.loves.com/' },   // bold lettering and a big heart: reads heavy; black lettering needs the light behind it
   { name: 'Coca-Cola', tier: 'bronze', src: cocaColaLogo, ratio: 3.05, glow: 0.6, url: 'https://www.coca-cola.com/' },
   { name: 'Williams', tier: 'thanks', src: williamsLogo, ratio: 1.88, glow: 0.85, url: 'https://www.williams.com/' },
   { name: 'MLH', tier: 'thanks', src: mlhLogo, ratio: 2.375, glow: 0.8, url: 'https://www.mlh.com/' },
+  // no logo of its own yet (OU's page shows only the Tom Love Innovation Hub's): its name shows instead
+  { name: 'OU Fab Lab', tier: 'thanks', ratio: 1.7, size: 1.7, glow: 0.3, url: 'https://www.ou.edu/innovationhub/fab-lab' },
 ];
 export const TIER_ORDER = { gold: 0, silver: 1, bronze: 2, thanks: 3 };
 export const TIER_LABEL = { gold: 'gold sponsor', silver: 'silver sponsor', bronze: 'bronze sponsor', thanks: 'special thanks' };
@@ -49,7 +53,7 @@ export const TIER_LABEL = { gold: 'gold sponsor', silver: 'silver sponsor', bron
 export const LOGO_Z = 14;
 const LOGO_ROWS = {
   gold:   { y: 7.1,  w: 6.6,  gap: 1.0, inAt: 3.9 },
-  silver: { y: 5.0,  w: 3.3,  gap: 1.5, inAt: 4.15 },
+  silver: { y: 5.0,  w: 2.85, gap: 1.0, inAt: 4.15 },
   bronze: { y: 2.9,  w: 1.9,  gap: 1.0, inAt: 4.4 },
   thanks: { y: 1.05, w: 1.25, gap: 1.4, inAt: 4.6 },
 };

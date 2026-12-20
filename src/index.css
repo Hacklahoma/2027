@@ -372,7 +372,7 @@ a { color: inherit; }
   display: flex; flex-direction: column; align-items: center; justify-content: center; height: 100%;
   color: #fff; font: 600 calc(var(--h, 40px) * 0.5) / 1 var(--display); letter-spacing: 0.02em; text-transform: uppercase; white-space: nowrap;
 }
-.sky-logo .name small { font: 500 0.27em/1.6 var(--body); letter-spacing: 0.32em; }
+.sky-logo .name small { font: 500 0.4em/1.5 var(--body); letter-spacing: 0.22em; }
 
 /* studies (?banners=…): clickable areas kept over the banners' logos */
 .banner-links { position: absolute; inset: 0; pointer-events: none; }
